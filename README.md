@@ -24,7 +24,7 @@ The results links become available after the first successful experiment.
 Python 3.11 is recommended. In a virtual environment:
 
 ```bash
-pip install -e '.[test]'
+pip install -r requirements-lock.txt -e '.[test]'
 python scripts/fetch_data.py
 python -m pytest -q
 python scripts/run_experiment.py
@@ -69,6 +69,7 @@ test seed/window as a validated winner. This is a course research experiment.
 Course assignment and baseline: Oualid Missaoui,
 [DLinFinance-BaruchMFE2026](https://github.com/omroot/DLinFinance-BaruchMFE2026),
 commit `5e769a452bd9e9b09a8d38986d250093e8643e81`.
-Original materials are retained with attribution, without asserting a new license
+Original notebook source is preserved with saved outputs cleared. Materials are
+retained with attribution, without asserting a new license
 over them. Implementation, tests and report preparation used AI assistance;
 the student should understand the work and follow course disclosure rules.

@@ -26,13 +26,14 @@ jobs:
         with:
           python-version: '3.11'
           cache: pip
-          cache-dependency-path: pyproject.toml
+          cache-dependency-path: requirements-lock.txt
       - name: Install CPU research environment
         run: |
           python -m pip install --upgrade pip
           pip install torch==2.3.1 --index-url https://download.pytorch.org/whl/cpu
-          pip install -e '.[test]'
+          pip install -r requirements-lock.txt -e '.[test]'
           python -m ipykernel install --user --name python3
+          python -c "import torch, pandas, pyarrow, cvxpy; print(torch.__version__, pandas.__version__, pyarrow.__version__, cvxpy.__version__)"
       - name: Unit and integrity tests
         run: python -m pytest -q
       - name: Download and verify pinned course data
