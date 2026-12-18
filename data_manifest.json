@@ -1,0 +1,18 @@
+{
+  "repository": "omroot/DLinFinance-BaruchMFE2026",
+  "commit": "5e769a452bd9e9b09a8d38986d250093e8643e81",
+  "files": {
+    "FamaFrench_5_Factors_daily_returns.csv": {
+      "sha256": "3aabf86c935823814fa0e019e208017cd61501455d7ba7173a42a22941c599ea",
+      "bytes": 625363
+    },
+    "sp500_metadata.csv": {
+      "sha256": "6e4702a7dbd3d3574d324a6f956958e63c9c7c151088a5ff134ffecce495e747",
+      "bytes": 50382
+    },
+    "sp500_prices_with_metadata.parquet.zip": {
+      "sha256": "aa9372fcca9e47addf8078ada104f88e3ac6dacbca71047fb0d2c5c586c159e9",
+      "bytes": 40767994
+    }
+  }
+}

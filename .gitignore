@@ -1,0 +1,14 @@
+.DS_Store
+__pycache__/
+.pytest_cache/
+.ipynb_checkpoints/
+.venv/
+*.egg-info/
+data/*
+!data/README.md
+cache/
+checkpoints/
+*.log
+.env
+results_smoke/
+notebooks/smoke_strategy.ipynb

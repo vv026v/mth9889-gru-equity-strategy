@@ -1,0 +1,62 @@
+name: Run equity research
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: equity-research
+  cancel-in-progress: false
+
+jobs:
+  experiment:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      MPLBACKEND: Agg
+      OMP_NUM_THREADS: '2'
+      MKL_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '2'
+      PYTHONHASHSEED: '42'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - name: Install CPU research environment
+        run: |
+          python -m pip install --upgrade pip
+          pip install torch==2.3.1 --index-url https://download.pytorch.org/whl/cpu
+          pip install -e '.[test]'
+          python -m ipykernel install --user --name python3
+      - name: Unit and integrity tests
+        run: python -m pytest -q
+      - name: Download and verify pinned course data
+        run: python scripts/fetch_data.py
+      - name: Train, backtest, and generate report
+        run: |
+          python scripts/run_experiment.py
+          pip freeze > results/environment.txt
+          python scripts/verify_results.py
+      - name: Upload research artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: equity-research-${{ github.run_number }}
+          path: |
+            results/
+            notebooks/systematic_equity_strategy_enhanced.ipynb
+          retention-days: 30
+          if-no-files-found: warn
+      - name: Commit verified deliverables
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add results notebooks/systematic_equity_strategy_enhanced.ipynb
+          git diff --cached --quiet && exit 0
+          git commit -m 'Add executed GRU experiment, report, and verified backtest results'
+          git push origin HEAD:main
