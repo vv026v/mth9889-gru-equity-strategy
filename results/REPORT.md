@@ -1,4 +1,4 @@
-# Does temporal information improve systematic equity allocation?
+# MTH9889: Does temporal information improve systematic equity allocation?
 
 ## Research question and result
 
@@ -79,6 +79,47 @@ Rank IC is the within-date Spearman correlation of scores and realized factor-ad
 ![Window and seed sensitivity](ablations.png)
 
 The 4/12/26-week comparison uses the same eligible stocks/dates and training targets. The three seeds at 12 weeks measure optimization variability, not uncertainty from sampling new market histories. Review `subperiods.csv` for pre-2020 versus 2020 behavior and `cost_sensitivity.csv` for 0/10/25/50-bps cost scenarios with unchanged predictions/weights. These exploratory comparisons are not used to choose a winning configuration after viewing the test period.
+
+### What these comparisons actually show
+
+- **Nonlinearity versus temporal information.** The MLP's net Sharpe is 0.477, versus 0.342 for the primary GRU. A GRU–ML difference alone cannot establish that recurrence is responsible: the simpler current-feature neural control is an essential comparison.
+- **Window length.** Net Sharpe across the fixed-seed window study is 4 weeks: 0.342, 12 weeks: 0.342, 26 weeks: 0.316. These point estimates do not justify selecting the best window after seeing the test period; the primary 12-week choice remains fixed.
+- **Initialization variability.** Across the specified 12-week GRU seeds, net Sharpe ranges from 0.234 to 0.342, compared with the ML baseline's 0.265. The seed study should be read as sensitivity, not independent replications of market history.
+- **Prediction versus implementation.** Primary GRU mean rank IC is 0.0298, compared with ML's 0.0178; average full-L1 turnover is 32.59% versus 40.89%. The experiment changes both ranking and resulting turnover, so their contributions to net performance are not causally isolated.
+- **Blending is not automatically beneficial.** The fixed blend's net Sharpe is 0.263. Its score weights were not optimized on the test set. An improved IC does not guarantee a higher constrained portfolio Sharpe.
+
+Cost sensitivity (fixed predictions and target weights):
+
+| strategy       |   cost_bps |    CAGR |   Sharpe |
+|:---------------|-----------:|--------:|---------:|
+| ml_ensemble    |          0 |  0.0721 |   0.3357 |
+| ml_ensemble    |         10 |  0.0496 |   0.2654 |
+| ml_ensemble    |         25 |  0.0166 |   0.1599 |
+| ml_ensemble    |         50 | -0.0361 |  -0.0162 |
+| gru_12w_seed42 |          0 |  0.0926 |   0.3974 |
+| gru_12w_seed42 |         10 |  0.0742 |   0.3416 |
+| gru_12w_seed42 |         25 |  0.0472 |   0.2577 |
+| gru_12w_seed42 |         50 |  0.0037 |   0.1177 |
+| gru_ml_blend   |          0 |  0.0681 |   0.3235 |
+| gru_ml_blend   |         10 |  0.0485 |   0.2632 |
+| gru_ml_blend   |         25 |  0.0198 |   0.1726 |
+| gru_ml_blend   |         50 | -0.0264 |   0.0214 |
+
+Subperiod evidence, with the split set at the start of 2020 rather than a hindsight-selected market turning point:
+
+| strategy         | period   |    CAGR |   Sharpe |   Max Drawdown |
+|:-----------------|:---------|--------:|---------:|---------------:|
+| ml_ensemble      | pre_2020 |  0.1037 |   0.5276 |        -0.153  |
+| ml_ensemble      | 2020     | -0.0182 |   0.1531 |        -0.4322 |
+| gru_12w_seed42   | pre_2020 |  0.1059 |   0.5229 |        -0.1766 |
+| gru_12w_seed42   | 2020     |  0.0336 |   0.2741 |        -0.4167 |
+| gru_ml_blend     | pre_2020 |  0.1049 |   0.522  |        -0.1673 |
+| gru_ml_blend     | 2020     | -0.0219 |   0.147  |        -0.4408 |
+| market_benchmark | pre_2020 |  0.166  |   0.8527 |        -0.1611 |
+| market_benchmark | 2020     |  0.1859 |   0.6589 |        -0.3386 |
+
+These tables describe where differences arise; they do not prove a stable regime-dependent edge. In particular, a pattern concentrated in 2020 needs independent validation outside this short crisis-heavy period.
+
 
 ![First-fit learning curve](learning_curve.png)
 

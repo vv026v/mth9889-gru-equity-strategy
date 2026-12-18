@@ -3,7 +3,7 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "mth9897-gru-equity-strategy"
+name = "mth9889-gru-equity-strategy"
 version = "0.1.0"
 description = "Leakage-aware GRU alpha research with walk-forward equity backtests"
 requires-python = ">=3.10"

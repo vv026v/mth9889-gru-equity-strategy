@@ -64,8 +64,32 @@ def generate_report(root, output):
         display[col] = display[col].map(lambda x: f"{x:.2%}")
     for col in ("Sharpe", "Sortino", "Calmar"):
         display[col] = display[col].map(lambda x: f"{x:.3f}")
+    seed_names = [name for name in perf.index if name.startswith(f"gru_{config['primary_sequence']}w_seed")]
+    seed_sharpes = perf.loc[seed_names, "Sharpe"]
+    costs = pd.read_csv(output / "cost_sensitivity.csv")
+    subperiods = pd.read_csv(output / "subperiods.csv")
+    window_text = ", ".join(f"{k} weeks: {perf.loc[f'gru_{k}w_seed42','Sharpe']:.3f}"
+                            for k in config['sequence_lengths'])
+    interpretation = f"""### What these comparisons actually show
+
+- **Nonlinearity versus temporal information.** The MLP's net Sharpe is {perf.loc['mlp','Sharpe']:.3f}, versus {perf.loc[primary,'Sharpe']:.3f} for the primary GRU. A GRU–ML difference alone cannot establish that recurrence is responsible: the simpler current-feature neural control is an essential comparison.
+- **Window length.** Net Sharpe across the fixed-seed window study is {window_text}. These point estimates do not justify selecting the best window after seeing the test period; the primary 12-week choice remains fixed.
+- **Initialization variability.** Across the specified 12-week GRU seeds, net Sharpe ranges from {seed_sharpes.min():.3f} to {seed_sharpes.max():.3f}, compared with the ML baseline's {perf.loc['ml_ensemble','Sharpe']:.3f}. The seed study should be read as sensitivity, not independent replications of market history.
+- **Prediction versus implementation.** Primary GRU mean rank IC is {signal.loc[primary,'mean_rank_ic']:.4f}, compared with ML's {signal.loc['ml_ensemble','mean_rank_ic']:.4f}; average full-L1 turnover is {perf.loc[primary,'Avg Turnover']:.2%} versus {perf.loc['ml_ensemble','Avg Turnover']:.2%}. The experiment changes both ranking and resulting turnover, so their contributions to net performance are not causally isolated.
+- **Blending is not automatically beneficial.** The fixed blend's net Sharpe is {perf.loc['gru_ml_blend','Sharpe']:.3f}. Its score weights were not optimized on the test set. An improved IC does not guarantee a higher constrained portfolio Sharpe.
+
+Cost sensitivity (fixed predictions and target weights):
+
+{costs[['strategy','cost_bps','CAGR','Sharpe']].round(4).to_markdown(index=False)}
+
+Subperiod evidence, with the split set at the start of 2020 rather than a hindsight-selected market turning point:
+
+{subperiods[['strategy','period','CAGR','Sharpe','Max Drawdown']].round(4).to_markdown(index=False)}
+
+These tables describe where differences arise; they do not prove a stable regime-dependent edge. In particular, a pattern concentrated in 2020 needs independent validation outside this short crisis-heavy period.
+"""
     caution = "**SMOKE TEST ONLY — these short-run results are not the final experiment.**\n\n" if info["smoke_test"] else ""
-    report = f"""# Does temporal information improve systematic equity allocation?
+    report = f"""# MTH9889: Does temporal information improve systematic equity allocation?
 
 {caution}## Research question and result
 
@@ -125,6 +149,8 @@ Rank IC is the within-date Spearman correlation of scores and realized factor-ad
 
 The 4/12/26-week comparison uses the same eligible stocks/dates and training targets. The three seeds at 12 weeks measure optimization variability, not uncertainty from sampling new market histories. Review `subperiods.csv` for pre-2020 versus 2020 behavior and `cost_sensitivity.csv` for 0/10/25/50-bps cost scenarios with unchanged predictions/weights. These exploratory comparisons are not used to choose a winning configuration after viewing the test period.
 
+{interpretation}
+
 ![First-fit learning curve](learning_curve.png)
 
 The training/validation gap and selected epochs across refits are recorded in `learning_curves.csv` and `training_log.csv`. Validation stopping, small hidden width, dropout, weight decay, clipping, pooled stock training, and restricted model choices mitigate overfitting; none guarantees generalization. Overlapping sequences and correlated stocks mean the row count overstates independent information.
@@ -148,7 +174,7 @@ Run `python scripts/fetch_data.py`, `python -m pytest -q`, then `python scripts/
 The course assignment and original notebook are attributed to Oualid Missaoui, *Deep Learning in Finance, Baruch MFE Fall 2026*, repository `omroot/DLinFinance-BaruchMFE2026`, snapshot `5e769a452bd9e9b09a8d38986d250093e8643e81`. Original materials remain separately identified. This implementation and analysis were prepared with AI assistance; the student should verify, understand, and disclose assistance according to course rules. No claim of independent manual authorship is made.
 """
     (output / "REPORT.md").write_text(report)
-    chinese = f"""# 项目结果速读
+    chinese = f"""# MTH9889 项目结果速读
 
 题目：时序信息能否改善系统化股票策略？基于 GRU 的 alpha 预测与传统模型集成。
 
@@ -157,6 +183,8 @@ The course assignment and original notebook are attributed to Oualid Missaoui, *
 - 预先指定的 12 周 GRU：Sharpe {perf.loc[primary,'Sharpe']:.3f}，CAGR {perf.loc[primary,'CAGR']:.2%}。
 - 固定 50/50 集成：Sharpe {perf.loc['gru_ml_blend','Sharpe']:.3f}，CAGR {perf.loc['gru_ml_blend','CAGR']:.2%}。
 - GRU 相对 ML 的平均收益差检验，Holm 校正后 p 值：{s.holm_p_value:.4f}。
+
+主 GRU 的 Sharpe 点估计{'高于' if improved else '低于'}基线。MLP 的 Sharpe 为 {perf.loc['mlp','Sharpe']:.3f}；GRU 指定种子的 Sharpe 范围为 {seed_sharpes.min():.3f}–{seed_sharpes.max():.3f}。是否存在显著的正收益提升，需要结合上面的校正后 p 值和报告中的置信区间判断，不能把单次点估计解读成“时序深度模型稳定优于传统方法”。
 
 只报告实际结果，不以跑赢基线为前提。详见英文 REPORT.md 中的显著性、窗口和随机种子对照。
 
@@ -172,7 +200,7 @@ def create_notebook(root, output, info):
     nb = nbf.v4.new_notebook()
     md, code = nbf.v4.new_markdown_cell, nbf.v4.new_code_cell
     nb.cells = [
-        md("# Deep Learning Enhanced Systematic Equity Strategy\n\n"
+        md("# MTH9889 — Deep Learning Enhanced Systematic Equity Strategy\n\n"
            "**GRU alpha forecasting, controlled baselines, and leakage-aware evaluation.**\n\n"
            "Companion implementation to the supplied systematic equity strategy. "
            "See the original notebook for course provenance; this notebook uses the corrected common pipeline. "

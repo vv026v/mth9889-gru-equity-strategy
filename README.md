@@ -1,23 +1,36 @@
 # GRU alpha forecasting for a systematic equity strategy
 
-Baruch MFE MTH9897 final project: compare a corrected traditional ML ensemble,
+Baruch MFE MTH9889 final project: compare a corrected traditional ML ensemble,
 an MLP, GRU window/seed ablations, and a fixed GRU–ML blend under identical
 walk-forward execution, risk constraints and transaction costs.
 
-**Status:** source implementation is complete; the GitHub Actions experiment
-generates and commits verified results when it finishes successfully.
-No final performance claim is made until `results/REPORT.md` exists.
+**Status:** the complete cloud experiment succeeded, including 12 integrity tests,
+9 walk-forward refits, 107 out-of-sample holding periods, result checks, and an
+executed notebook. Numerical results are saved and reproducible from the pinned data.
+
+| Strategy | Net CAGR | Net Sharpe |
+|---|---:|---:|
+| Corrected ML ensemble | 4.96% | 0.265 |
+| MLP control | 11.38% | 0.477 |
+| Primary 12-week GRU | 7.42% | 0.342 |
+| Fixed GRU–ML blend | 4.85% | 0.263 |
+
+The primary GRU's improvement is **not statistically significant** after the
+planned multiple-comparison adjustment (mean-return Holm p = 0.677). Seed
+sensitivity and the stronger MLP control do not establish a robust benefit from
+recurrence. Read the full report for uncertainty and data limitations.
 
 ## Read the deliverables
 
 - [Executed enhanced notebook](notebooks/systematic_equity_strategy_enhanced.ipynb)
 - [Full report](results/REPORT.md)
 - [中文结果速读](results/SUMMARY_ZH.md)
+- [中文项目说明与答辩准备](docs/PROJECT_GUIDE_ZH.md)
 - [Assignment](docs/assignment.md)
 - [Original course notebook](notebooks/original_systematic_equity_strategy.ipynb)
 - [Data provenance and hashes](data_manifest.json)
 
-The results links become available after the first successful experiment.
+Evaluation: 2018-11-05 to 2020-11-23; 100 fixed formation-period-selected stocks.
 
 ## Reproduce
 
