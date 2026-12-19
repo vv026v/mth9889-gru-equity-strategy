@@ -72,8 +72,8 @@ def _plots(output, bt, perf, signal, alpha, attribution, learning, primary):
         ax.plot(dates, rel, color=MODEL_COLOR.get(name, BENCH.get(name)), label=_label(name))
         _end_label(ax, dates[-1], rel[-1], f"{rel[-1]:+.1%}")
     ax.axhline(0, color=INK2, lw=1.5, ls=(0, (6, 4)))
-    ax.annotate("Equal weight", (ax.get_xlim()[0], 0), xytext=(4, 4), textcoords="offset points",
-                fontsize=8.5, color=INK2)
+    ax.annotate("Equal weight = 0", (dates[len(dates) // 6], 0), xytext=(0, 6), textcoords="offset points",
+                fontsize=8.5, color=INK2, ha="center")
     ax.yaxis.set_major_formatter(matplotlib.ticker.PercentFormatter(1))
     ax.set(title="Cumulative return relative to the equal-weight portfolio", ylabel="Relative wealth")
     ax.legend(loc="lower left", ncol=2)
@@ -227,12 +227,12 @@ def generate_report(root, output):
     b_sig = [s for s in b.index if b.loc[s, "holm_p_value"] < .05 and b.loc[s, "annual_mean_difference"] > 0]
 
     headline = [
-        f"- **Primary model** ({_label(primary)}): net Sharpe **{p.Sharpe:.3f}**, CAGR **{_pct(p.CAGR)}**, "
+        f"- **Primary model** ({_label(primary).replace(' (primary)', '')}): net Sharpe **{p.Sharpe:.3f}**, CAGR **{_pct(p.CAGR)}**, "
         f"max drawdown {_pct(p['Max Drawdown'])}. Against the ML baseline (Sharpe {ml.Sharpe:.3f}) the "
         f"annualized mean-return difference is {a.loc[primary, 'annual_mean_difference']:+.2%} "
         f"(95% CI {a.loc[primary, 'mean_ci_low']:+.2%} to {a.loc[primary, 'mean_ci_high']:+.2%}, "
         f"Holm p = {a.loc[primary, 'holm_p_value']:.3f}).",
-        f"- **Best learned signal by point estimate:** {_label(best_model)} (Sharpe "
+        f"- **Best learned signal by point estimate:** {_label(best_model).replace(' (primary)', '')} (Sharpe "
         f"{perf.loc[best_model, 'Sharpe']:.3f}). Planned model-vs-ML tests significant after Holm: "
         f"{', '.join(_label(s) for s in a_sig) if a_sig else 'none'}.",
         f"- **Naive benchmarks:** equal weight Sharpe {ew.Sharpe:.3f} (CAGR {_pct(ew.CAGR)}); "
@@ -245,6 +245,13 @@ def generate_report(root, output):
         f"- **The universe, not the model, drives most of the gap to the market:** equal weighting the "
         f"same 100 stocks trails the market by {mkt.CAGR - ew.CAGR:.1%} CAGR per year.",
     ]
+    sp = subperiods.set_index(["strategy", "period"]).Sharpe
+    if ("equal_weight", "2020") in sp.index and (primary, "2020") in sp.index:
+        headline.append(
+            f"- **Where it went wrong — 2020:** before 2020 the primary GRU's Sharpe was "
+            f"{sp[(primary, 'pre_2020')]:.2f} versus {sp[('equal_weight', 'pre_2020')]:.2f} for equal weight; "
+            f"in 2020 it was {sp[(primary, '2020')]:.2f} versus {sp[('equal_weight', '2020')]:.2f}. "
+            f"Every learned signal had a negative 2020 Sharpe.")
     if v1 is not None:
         headline.append(
             f"- **v1 → v2:** the v1 primary (single-seed 12-week GRU, uncalibrated alpha) had Sharpe "
@@ -269,7 +276,11 @@ def generate_report(root, output):
         tbl = attribution.pivot_table(index="model", columns=["signals", "portfolio"], values="Sharpe")
         tbl = tbl.reindex(["ml_ensemble", "mlp_ens", primary])
         tbl.index = [_label(i) for i in tbl.index]
-        tbl.columns = [f"{s} signals / {pf.split(' ', 1)[0]} portfolio" for s, pf in tbl.columns]
+        cols = list(tbl.columns)
+        tbl.columns = [f"{s} signals / {pf.split(' ', 1)[0]} portfolio" for s, pf in cols]
+        get = lambda s, pf: tbl[f"{s} signals / {pf} portfolio"]
+        port_effect = (get("v1", "v2") - get("v1", "v1")).mean() / 2 + (get("v2", "v2") - get("v2", "v1")).mean() / 2
+        sig_effect = (get("v2", "v1") - get("v1", "v1")).mean() / 2 + (get("v2", "v2") - get("v1", "v2")).mean() / 2
         attribution_md = f"""## Attribution: signals versus portfolio construction
 
 Each cell re-trades one set of saved scores through one portfolio rule; everything else is identical.
@@ -281,8 +292,12 @@ rows the v1 scores are the single-seed v1 versions of those models.
 ![Attribution](attribution.png)
 
 Reading across a row isolates the portfolio change; reading down a portfolio column isolates the
-signal-training change. Differences of a few hundredths of Sharpe are well inside the sampling noise
-of a 107-week test (see *Statistical comparison*).
+signal-training change. Averaged over the three models, switching from v1's uncalibrated alpha to the
+IC-scaled alpha changes net Sharpe by **{port_effect:+.3f}**, and switching from v1 to v2 signal training
+changes it by **{sig_effect:+.3f}**. The calibrated portfolio is the methodologically sound rule (it lets the
+risk model act and does not assume a 150%/yr edge), but on this test period it did not pay: tilting a
+minimum-variance core towards weak signals added turnover and 2020 losses. That is a finding about the
+signals, not a reason to switch back to the uncalibrated rule after seeing the test period.
 """
     alpha_md = ""
     if alpha is not None:
