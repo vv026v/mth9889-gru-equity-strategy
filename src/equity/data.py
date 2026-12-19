@@ -42,12 +42,20 @@ def cross_z(a):
 
 
 def select_universe(raw, config):
-    """Fix the top 100 average-share-volume names using 2013 observations only."""
-    formation = raw.loc[raw.date.between(config.universe_start, config.universe_end)]
+    """Fix the top 100 names by 2013 average share (or dollar) volume, 2013 data only.
+
+    Share volume favours low-priced, high-share-count names; dollar volume
+    (split-adjusted price x split-adjusted volume) is closer to size/liquidity.
+    """
+    formation = raw.loc[raw.date.between(config.universe_start, config.universe_end)].copy()
+    formation["dollar_volume"] = formation.adj_close * formation.volume
     stats = formation.groupby("ticker").agg(
-        average_volume=("volume", "mean"), observations=("adj_close", "count"))
+        average_volume=("volume", "mean"), average_dollar_volume=("dollar_volume", "mean"),
+        observations=("adj_close", "count"))
     stats = stats.loc[(stats.observations >= 180) & (stats.average_volume > 0)]
-    stats = stats.sort_values(["average_volume", "ticker"], ascending=[False, True])
+    key = {"share_volume": "average_volume",
+           "dollar_volume": "average_dollar_volume"}[config.universe_metric]
+    stats = stats.sort_values([key, "ticker"], ascending=[False, True])
     return stats.head(config.universe_size).copy()
 
 
@@ -91,14 +99,15 @@ def make_features(prices, returns, beta):
     delta = prices.diff()
     gain = delta.clip(lower=0).rolling(14).mean()
     loss = (-delta.clip(upper=0)).rolling(14).mean()
-    f["rsi_14"] = 100 * gain / (gain + loss).replace(0, np.nan)
+    # Inputs are weekly bars, so every window below is measured in weeks.
+    f["rsi_14w"] = 100 * gain / (gain + loss).replace(0, np.nan)
     ma = prices.rolling(20).mean()
     sd = prices.rolling(20).std()
-    f["bb_position"] = (prices - (ma - 2 * sd)) / (4 * sd).replace(0, np.nan)
+    f["bb_position_20w"] = (prices - (ma - 2 * sd)) / (4 * sd).replace(0, np.nan)
     macd = prices.ewm(span=12, adjust=False).mean() - prices.ewm(span=26, adjust=False).mean()
-    f["macd_signal"] = (macd - macd.ewm(span=9, adjust=False).mean()) / prices
+    f["macd_signal_w"] = (macd - macd.ewm(span=9, adjust=False).mean()) / prices
     for k in (10, 50):
-        f[f"dist_ma_{k}"] = prices / prices.rolling(k).mean() - 1
+        f[f"dist_ma_{k}w"] = prices / prices.rolling(k).mean() - 1
     for j, name in enumerate(FACTOR_COLS):
         f[f"beta_{name}"] = pd.DataFrame(beta[:, :, j], index=prices.index, columns=prices.columns)
     names = list(f)
@@ -121,6 +130,7 @@ def load_panel(data_dir: Path, config: Config) -> Panel:
             raw = pd.read_parquet(f)
     raw.date = pd.to_datetime(raw.date)
     raw = raw.drop_duplicates(["date", "ticker"]).sort_values(["date", "ticker"])
+    source_tickers = int(raw.ticker.nunique())
     universe = select_universe(raw, config)
     if len(universe) != config.universe_size:
         raise ValueError("Not enough names with formation-period volume observations")
@@ -164,7 +174,8 @@ def load_panel(data_dir: Path, config: Config) -> Panel:
         residual[i] = held[i] - hrf[i] - beta[i] @ fhold[FACTOR_COLS].to_numpy()
     y = cross_z(residual).astype(np.float32)
     diagnostics = {
-        "source_tickers": 504, "selected_tickers": len(tickers),
+        "source_tickers": source_tickers, "selected_tickers": len(tickers),
+        "universe_metric": config.universe_metric,
         "features": names, "formation_start": config.universe_start,
         "formation_end": config.universe_end,
         "holding_returns_abs_gt_50pct": int((np.abs(held) > 0.5).sum()),

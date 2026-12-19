@@ -1,9 +1,15 @@
 import numpy as np
-import pandas as pd
 
 
 def performance(returns, rf, turnover=None):
-    r, rf = np.asarray(returns), np.asarray(rf)
+    """Weekly net returns -> annualized metrics.
+
+    Win Rate is the share of weeks that beat cash (excess return > 0).
+    Pass *rebalancing* turnover (NaN for the initial build week) so the
+    average is not inflated by the 100% buy-in and final liquidation; those
+    trades are still charged in the returns.
+    """
+    r, rf = np.asarray(returns, dtype=float), np.asarray(rf, dtype=float)
     wealth = np.r_[1.0, np.cumprod(1 + r)]
     cagr = wealth[-1] ** (52 / len(r)) - 1
     excess = r - rf
@@ -12,10 +18,12 @@ def performance(returns, rf, turnover=None):
     downside = np.sqrt(np.mean(np.minimum(excess, 0) ** 2))
     drawdown = wealth / np.maximum.accumulate(wealth) - 1
     mdd = drawdown.min()
+    t = np.asarray(turnover, dtype=float) if turnover is not None else np.array([0.0])
     return {"CAGR": cagr, "Sharpe": np.mean(excess) / sd * np.sqrt(52) if sd else np.nan,
             "Sortino": np.mean(excess) / downside * np.sqrt(52) if downside else np.nan,
             "Max Drawdown": mdd, "Calmar": cagr / abs(mdd) if mdd else np.nan,
-            "Win Rate": np.mean(r > 0), "Avg Turnover": np.mean(turnover) if turnover is not None else 0,
+            "Win Rate": np.mean(excess > 0),
+            "Avg Turnover": np.nanmean(t) if np.isfinite(t).any() else 0.0,
             "Annual Volatility": vol, "Total Return": wealth[-1] - 1, "Weeks": len(r)}
 
 
@@ -46,6 +54,7 @@ def paired_bootstrap(candidate, baseline, rf, samples=2000, block=8, seed=42):
             "sharpe_difference": performance(a, rf)["Sharpe"] - performance(b, rf)["Sharpe"],
             "sharpe_ci_low": np.nanquantile(sharpe_diffs, .025),
             "sharpe_ci_high": np.nanquantile(sharpe_diffs, .975),
+            "tracking_error": np.std(diff, ddof=1) * np.sqrt(52),
             "mean_p_value": (1 + np.sum(np.abs(null_means) >= abs(diff.mean()))) / (samples + 1),
             "block_weeks": block, "bootstrap_samples": samples}
 

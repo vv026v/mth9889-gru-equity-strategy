@@ -41,6 +41,8 @@ jobs:
       - name: Train, backtest, and generate report
         run: |
           python scripts/run_experiment.py
+          python scripts/run_experiment.py --universe dollar_volume --output results/robustness_dollar_volume
+          python scripts/render_report.py
           pip freeze > results/environment.txt
           python scripts/verify_results.py
       - name: Upload research artifacts
@@ -60,4 +62,5 @@ jobs:
           git add results notebooks/systematic_equity_strategy_enhanced.ipynb
           git diff --cached --quiet && exit 0
           git commit -m 'Add executed GRU experiment, report, and verified backtest results'
-          git push origin HEAD:main
+          # Publish to the branch that triggered the run, never implicitly to main.
+          git push origin HEAD:${{ github.ref_name }}
