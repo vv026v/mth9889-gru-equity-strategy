@@ -52,8 +52,15 @@ def _date_index(groups):
     return [np.flatnonzero(groups == g) for g in np.unique(groups)]
 
 
+def _batch_loss(pred, target, sizes, kind):
+    """Training objective: negative within-date correlation ("ic") or pooled MSE ("mse")."""
+    if kind == "mse":
+        return nn.functional.mse_loss(pred, target)
+    return -within_date_correlation(pred, target, sizes)
+
+
 def _train_epochs(model, optimizer, x, y, by_date, epochs, dates_per_batch, rng,
-                  after_epoch=None):
+                  after_epoch=None, loss_kind="ic"):
     for epoch in range(epochs):
         model.train()
         losses = []
@@ -62,7 +69,7 @@ def _train_epochs(model, optimizer, x, y, by_date, epochs, dates_per_batch, rng,
             chosen = [by_date[i] for i in order[start:start + dates_per_batch]]
             idx = torch.from_numpy(np.concatenate(chosen))
             optimizer.zero_grad(set_to_none=True)
-            loss = -within_date_correlation(model(x[idx]), y[idx], [len(c) for c in chosen])
+            loss = _batch_loss(model(x[idx]), y[idx], [len(c) for c in chosen], loss_kind)
             loss.backward()
             nn.utils.clip_grad_norm_(model.parameters(), 1.0)
             optimizer.step()
@@ -99,15 +106,18 @@ def fit_neural(x_train, y_train, g_train, x_val, y_val, g_val, config, kind, see
     xv, yv = torch.from_numpy(x_val), torch.from_numpy(y_val)
     train_dates, val_dates = _date_index(g_train), _date_index(g_val)
     model, optimizer = _new_model(x_train.shape[-1], config, kind, seed)
-    best = {"ic": -np.inf, "epoch": 0, "state": None, "mse": np.nan}
+    # "score" is the early-stopping criterion (higher is better): validation IC for the
+    # IC objective, negative validation MSE for the MSE objective.
+    best = {"score": -np.inf, "ic": np.nan, "epoch": 0, "state": None, "mse": np.nan}
     history, stale = [], [0]
 
     def track(epoch, train_ic):
         val_ic, val_mse = _evaluate(model, xv, yv, val_dates)
         history.append({"epoch": epoch, "train_ic": train_ic,
                         "validation_ic": val_ic, "validation_mse": val_mse})
-        if best["state"] is None or val_ic > best["ic"] + 1e-4:
-            best.update(ic=val_ic, epoch=epoch, mse=val_mse,
+        score = val_ic if config.loss == "ic" else -val_mse
+        if best["state"] is None or score > best["score"] + 1e-4:
+            best.update(score=score, ic=val_ic, epoch=epoch, mse=val_mse,
                         state=copy.deepcopy(model.state_dict()))
             stale[0] = 0
         else:
@@ -115,14 +125,14 @@ def fit_neural(x_train, y_train, g_train, x_val, y_val, g_val, config, kind, see
         return stale[0] >= config.patience
 
     _train_epochs(model, optimizer, xt, yt, train_dates, config.max_epochs,
-                  config.dates_per_batch, np.random.default_rng(seed), track)
+                  config.dates_per_batch, np.random.default_rng(seed), track, config.loss)
     model.load_state_dict(best["state"])
     refit = config.refit_on_validation and x_all is not None
     if refit:
         model, optimizer = _new_model(x_train.shape[-1], config, kind, seed)
         _train_epochs(model, optimizer, torch.from_numpy(x_all), torch.from_numpy(y_all),
                       _date_index(g_all), best["epoch"], config.dates_per_batch,
-                      np.random.default_rng(seed))
+                      np.random.default_rng(seed), loss_kind=config.loss)
     model.eval()
     return model, {"best_epoch": best["epoch"], "validation_ic": best["ic"],
                    "validation_mse": best["mse"], "refit_on_all": refit,

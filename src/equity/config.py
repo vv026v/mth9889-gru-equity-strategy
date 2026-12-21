@@ -29,6 +29,9 @@ class Config:
     # v2: after validation picks the epoch count / ElasticNet penalty, refit on
     # every matured label (train + purge gap + validation) before predicting.
     refit_on_validation: bool = True
+    # Training objective for the neural nets: "ic" (within-date correlation, v2 default)
+    # or "mse" (pooled squared error, the v1 objective; used only by the loss ablation).
+    loss: str = "ic"
     max_weight: float = 0.02
     sector_cap: float = 0.25
     risk_aversion: float = 5.0

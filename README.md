@@ -84,6 +84,13 @@ with torch. The project solves with Clarabel, so `pip uninstall osqp` fixes it.
 On GitHub, **Actions → Run equity research → Run workflow** reruns everything on a Linux runner,
 verifies it, and commits the results to the branch you ran it from.
 
+## Rose extension (branch `Rose`)
+
+GRU ablations (feature groups, loss, refit, permuted-label control, random-score null) and a
+conditional-autoencoder factor covariance compared with sample, Ledoit-Wolf and PCA risk models.
+Read [results_rose/REPORT.md](results_rose/REPORT.md). Reproduce with
+`python scripts/run_ablations.py --seeds 5` and `python scripts/run_covariance.py`.
+
 ## Design fixed before evaluation
 
 - Top 100 average-share-volume stocks from 2013 only, frozen; 21 features at Friday close; trade at the next

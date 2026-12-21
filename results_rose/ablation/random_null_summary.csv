@@ -1,0 +1,10 @@
+,value
+draws,20.0
+mean_sharpe,0.13132098354173607
+sd_sharpe,0.07385819208126801
+min_sharpe,0.024673699015223205
+max_sharpe,0.2764641093974459
+full_sharpe,0.1216471548683936
+share_of_random_draws_above_full,0.45
+random_mean_cagr,0.015400450426072864
+random_cagr_sd,0.019310128336314614

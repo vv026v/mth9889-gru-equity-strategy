@@ -133,8 +133,13 @@ def train_and_predict(panel, config, test_ids, output, checkpoints):
 
 
 def backtest(panel, test_ids, predictions, scales, config, strategies, alpha_ic=_UNSET,
-             benchmarks=True, record_weights=False):
-    """Same covariance, constraints, execution dates and costs for every strategy."""
+             benchmarks=True, record_weights=False, risk_model=None):
+    """Same covariance, constraints, execution dates and costs for every strategy.
+
+    ``risk_model`` is an optional callable ``(step, t, active, past_returns) -> annualized
+    covariance`` (see ``equity.risk``); the default is the Ledoit-Wolf estimate on the
+    trailing 52 weeks. Each row also records the optimizer's predicted annual volatility.
+    """
     names = list(strategies) + (BENCHMARKS if benchmarks else [])
     previous = {name: np.zeros(len(panel.tickers)) for name in names}
     sectors_all = np.asarray(panel.sectors)
@@ -144,10 +149,14 @@ def backtest(panel, test_ids, predictions, scales, config, strategies, alpha_ic=
         past = panel.weekly_returns.iloc[max(0, t-51):t+1]
         eligible = np.isfinite(predictions["ml_ensemble"][step]) & np.isfinite(past.to_numpy()).all(axis=0)
         active = np.flatnonzero(eligible)
-        covariance = covariance_annual(past.iloc[:, active].to_numpy())
+        past_active = past.iloc[:, active].to_numpy()
+        covariance = (covariance_annual(past_active) if risk_model is None
+                      else risk_model(step, t, active, past_active))
         sectors = sectors_all[active].tolist()
+        eig = np.linalg.eigvalsh(covariance)
         risk.append({"signal_date": str(panel.dates[t].date()), "eligible": len(active),
-                     "min_cov_eigenvalue": np.linalg.eigvalsh(covariance).min()})
+                     "min_cov_eigenvalue": eig.min(),
+                     "condition_number": eig.max() / max(eig.min(), 1e-300)})
         terminal = step == len(test_ids) - 1
         for name in names:
             if name == "equal_weight":
@@ -167,7 +176,8 @@ def backtest(panel, test_ids, predictions, scales, config, strategies, alpha_ic=
                          "turnover": turnover, "exit_turnover": exit_turnover,
                          # The initial build is not rebalancing; terminal sale is excluded.
                          "rebalance_turnover": np.nan if step == 0 else turnover - exit_turnover,
-                         "cost_fraction": cost})
+                         "cost_fraction": cost,
+                         "pred_vol": float(np.sqrt(max(w_active @ covariance @ w_active, 0.0)))})
             profiles.append({"strategy": name, "signal_date": panel.dates[t],
                              **weight_profile(w_active, config.max_weight)})
             if record_weights:
