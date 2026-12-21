@@ -1,0 +1,91 @@
+% Shared preamble: build with XeLaTeX (see Makefile).
+\documentclass[aspectratio=169,11pt]{beamer}
+\usetheme[progressbar=head,numbering=fraction,background=light]{metropolis}
+\usepackage{fontspec}
+\IfFontExistsTF{Avenir Next}{%
+  \setmainfont{Avenir Next}[BoldFont={Avenir Next Demi Bold}]%
+  \setsansfont{Avenir Next}[BoldFont={Avenir Next Demi Bold}]}{%
+  \IfFontExistsTF{Helvetica Neue}{\setmainfont{Helvetica Neue}\setsansfont{Helvetica Neue}}{}}
+\usepackage[table]{xcolor}
+\usepackage{array,booktabs,graphicx,amsmath,tikz}
+\usepackage[most]{tcolorbox}
+\usetikzlibrary{arrows.meta,positioning,fit,calc,backgrounds}
+
+% Okabe-Ito colour-blind-safe palette (shared with the figures) plus ink/muted neutrals.
+\definecolor{oiblue}{HTML}{0072B2}
+\definecolor{oiorange}{HTML}{E69F00}
+\definecolor{oigreen}{HTML}{009E73}
+\definecolor{oired}{HTML}{D55E00}
+\definecolor{oigrey}{HTML}{7F7F7F}
+\definecolor{ink}{HTML}{0F172A}
+\definecolor{muted}{HTML}{64748B}
+\definecolor{bgwarm}{HTML}{F8F7F3}
+
+% Flat, modern look: ink text, accent progress bar, left-aligned titles with a short accent rule.
+\setbeamercolor{normal text}{fg=ink,bg=bgwarm}
+\setbeamercolor{background canvas}{bg=bgwarm}
+\setbeamercolor{progress bar}{fg=oiblue,bg=ink!8}
+\setbeamercolor{alerted text}{fg=oired}
+\setbeamercolor{frametitle}{fg=ink,bg=bgwarm}
+\setbeamercolor{footline}{fg=muted}
+\setbeamercolor{structure}{fg=oiblue}
+\setbeamertemplate{frametitle}{%
+  \vspace{3mm}%
+  {\raggedright\Large\bfseries\color{ink}\insertframetitle\par}%
+  \vspace{1mm}{\color{oiblue}\rule{1.4cm}{2.4pt}}\par\vspace{1mm}}
+\setbeamertemplate{itemize item}{\color{oiblue}\raisebox{0.1ex}{\scalebox{0.7}{$\blacksquare$}}}
+\setbeamertemplate{itemize subitem}{\color{oiblue}\scalebox{0.6}{$\blacktriangleright$}}
+\setbeamertemplate{enumerate item}{\color{oiblue}\bfseries\insertenumlabel.}
+\renewcommand{\arraystretch}{1.22}
+
+\tikzset{
+  box/.style={draw=oiblue!60, rounded corners=4pt, fill=oiblue!7, align=center, thick,
+              minimum height=1.0cm, text width=1.75cm, font=\scriptsize, inner sep=3pt},
+  dl/.style={box, fill=oiorange!22, draw=oiorange!85!black},
+  arr/.style={-{Latex[length=2mm]}, thick, color=muted},
+  cell/.style={draw=oiblue!60, rounded corners=4pt, fill=oiblue!10, thick, minimum width=1.25cm,
+               minimum height=0.8cm, font=\scriptsize, align=center}
+}
+
+% Soft cards instead of block bars: card[colour]{Title} ... ; \stat{value}{label}{colour}.
+\newtcolorbox{card}[2][oiblue]{enhanced, colback=white, colframe=ink!14, boxrule=0.4pt, arc=4pt,
+  borderline west={3pt}{0pt}{#1}, left=9pt, right=7pt, top=5pt, bottom=5pt,
+  before skip=5pt, after skip=5pt, fontupper=\small, before upper={{\bfseries\color{#1}#2}\par\smallskip}}
+\newtcolorbox{cardh}[2][oiblue]{enhanced, colback=white, colframe=ink!14, boxrule=0.4pt, arc=4pt,
+  borderline west={3pt}{0pt}{#1}, left=9pt, right=7pt, top=4pt, bottom=4pt, height=1.75cm, valign=top,
+  before skip=3pt, after skip=3pt, fontupper=\footnotesize, before upper={{\bfseries\color{#1}#2}\par\smallskip}}
+\newtcolorbox{cardt}[3][oiblue]{enhanced, colback=white, colframe=ink!14, boxrule=0.4pt, arc=4pt,
+  borderline north={2.5pt}{0pt}{#1}, left=7pt, right=6pt, top=6pt, bottom=5pt, height=#2, valign=top,
+  before skip=0pt, after skip=0pt, fontupper=\footnotesize, before upper={{\scriptsize\color{#1}\bfseries #3}\par\smallskip}}
+\newcommand{\darkstat}[4]{%
+  \begin{tcolorbox}[enhanced, colback=white!9!ink, colframe=white!16!ink, boxrule=0.4pt, arc=4pt,
+    height=4.6cm, valign=top, left=7pt, right=6pt, top=6pt, bottom=5pt, nobeforeafter, halign=flush left]
+  {\scriptsize\color{white!62!ink}#1}\par\vspace{3pt}
+  {\fontsize{19}{21}\selectfont\bfseries\color{#4}#2}\par\vspace{4pt}{\scriptsize\color{white!72!ink}#3}
+  \end{tcolorbox}}
+\newcommand{\stat}[3]{%
+  \begin{tcolorbox}[enhanced, colback=white, colframe=ink!14, boxrule=0.4pt, arc=4pt, width=0.305\textwidth,
+    halign=center, top=4pt, bottom=4pt, left=3pt, right=3pt, nobeforeafter]
+  {\fontsize{19}{21}\selectfont\bfseries\color{#3}#1}\par\vspace{1pt}{\scriptsize\color{ink!80}#2}
+  \end{tcolorbox}}
+\newcommand{\statl}[4]{%
+  \begin{tcolorbox}[enhanced, colback=white, colframe=ink!14, boxrule=0.4pt, arc=5pt, width=0.305\textwidth,
+    height=4.2cm, valign=top, halign=flush left, borderline north={3pt}{0pt}{#4}, left=9pt, right=8pt, top=8pt,
+    bottom=5pt, nobeforeafter]
+  {\footnotesize\bfseries\color{muted}#2}\par\vspace{4pt}
+  {\fontsize{30}{32}\selectfont\bfseries\color{#4}#1}\par\vspace{4pt}{\footnotesize\color{ink!85}#3}
+  \end{tcolorbox}}
+\newcommand{\statsm}[3]{%
+  \begin{tcolorbox}[enhanced, colback=white, colframe=ink!14, boxrule=0.4pt, arc=4pt, width=0.305\textwidth,
+    halign=center, top=4pt, bottom=4pt, left=3pt, right=3pt, nobeforeafter]
+  {\fontsize{13}{15}\selectfont\bfseries\color{#3}#1}\par\vspace{3pt}{\scriptsize\color{ink!80}#2}
+  \end{tcolorbox}}
+\newcommand{\good}[1]{{\color{oigreen}#1}}
+\newcommand{\bad}[1]{{\color{oired}#1}}
+
+\title{Does a GRU Improve a Systematic Equity Strategy?}
+\subtitle{Deep-learning alpha and risk models, tested against honest baselines}
+\author{Luwei Cai \and Hongjun Ding \and Yueqi Lin \and Hao Li}
+\institute{Baruch MFE \quad MTH9889}
+\date{December 2026}
+\setbeamertemplate{note page}[compress]

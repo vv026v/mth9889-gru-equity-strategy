@@ -1,0 +1,446 @@
+% 12-minute deck: 12 main slides + backup. Merges the teammate's v2 slides (setup, v1 review,
+% results, statistics, robustness) with our Rose extension (ablations, autoencoder risk model).
+% Each \note{...} is the speaker script for its frame; the (m:ss) tag is the time budget.
+% Numbers: results/ (v2 run) and results_rose/ (ablations, risk models). Figures: make_figures.py.
+
+% ---------------------------------------------------------------- 1. title
+\begin{frame}[plain,noframenumbering]
+  \begin{tikzpicture}[remember picture,overlay]
+    \fill[oiblue] (current page.south west) rectangle ([xshift=0.35cm]current page.north west);
+    \node[anchor=west, text width=0.86\paperwidth, align=left, inner sep=0pt]
+      at ([xshift=1.4cm]current page.west)
+      {{\small\bfseries\color{oiblue}MTH9889 \ $\cdot$ \ FINAL PROJECT}\\[12pt]
+       {\fontsize{26}{31}\selectfont\bfseries\color{ink}Does Deep Learning Help a\\Systematic Equity Strategy?}\\[12pt]
+       {\large\color{muted}A GRU alpha model and an autoencoder risk model\\against honest baselines}\\[26pt]
+       {\normalsize\color{ink}Luwei Cai \ $\cdot$ \ Hongjun Ding \ $\cdot$ \ Yueqi Lin \ $\cdot$ \ Hao Li}\\[3pt]
+       {\small\color{muted}Deep Learning in Finance \ $\cdot$ \ Baruch MFE \ $\cdot$ \ December 2026}};
+  \end{tikzpicture}
+  \note{\textbf{(0:15)} Good afternoon. We asked a simple question: if you add deep learning to a standard systematic equity strategy, does it actually help? We tested a GRU for stock selection and a neural-network risk model, against baselines that are harder to beat than they look.}
+\end{frame}
+
+% ---------------------------------------------------------------- 2. short answer
+\begin{frame}[plain,noframenumbering]
+  \vspace{0.5cm}
+  {\small\bfseries\color{oiblue}THE SHORT ANSWER}\par\vspace{4pt}
+  {\fontsize{23}{27}\selectfont\bfseries\color{ink}No. Reading history did not help,\\and no model beat equal weight.}\par
+  \vspace{0.7cm}
+  \statl{0.42}{Equal-weight Sharpe}{Same 100 stocks, no signal. Ahead of the GRU's 0.21 and every other model.}{oiorange}\hfill
+  \statl{0.020}{GRU rank IC}{A model trained on shuffled labels scores 0.015, so we cannot tell them apart.}{oiblue}\hfill
+  \statl{+0.10}{Autoencoder risk gain}{Likelihood gain over Ledoit--Wolf, but portfolios do not improve.}{oigreen}
+  \note{\textbf{(0:50)} Here is the whole talk on one slide. Equal weighting the same hundred stocks, with no signal at all, has a net Sharpe of 0.42, ahead of the GRU's 0.21 and of every other model; the GRU's edge over the classical ensemble, 0.21 against 0.13, is nowhere near significant. Second, a GRU trained on shuffled labels, which has no skill by construction, scores 0.015 on rank correlation against 0.020 for the real one. Third, our autoencoder covariance forecasts returns better than Ledoit-Wolf, but that did not improve the portfolios. The rest of the talk is why you can trust that.}
+\end{frame}
+
+% ---------------------------------------------------------------- 3. question, pipeline, held fixed
+\begin{frame}{The question, and what we held fixed}
+  \centering
+  \begin{tikzpicture}[node distance=0.3cm]
+    \node[box] (data) {Prices \& FF5\\[-1pt]top 100 stocks};
+    \node[box, right=of data] (feat) {21 weekly features};
+    \node[dl, right=of feat] (alpha) {\textbf{Alpha}\\GRU};
+    \node[dl, right=of alpha] (risk) {\textbf{Risk}\\autoencoder};
+    \node[box, right=of risk] (opt) {Optimizer\\caps, costs};
+    \node[box, right=of opt] (bt) {Walk-forward backtest};
+    \foreach \a/\b in {data/feat, feat/alpha, alpha/risk, risk/opt, opt/bt}
+      \draw[arr] (\a) -- (\b);
+  \end{tikzpicture}
+
+  \vspace{8pt}
+  \begin{columns}[T]
+    \begin{column}{0.56\textwidth}
+      \raggedright\scriptsize
+      \begin{itemize}
+        \item \textbf{Universe:} top 100 by 2013 share volume, frozen (survivors only)
+        \item \textbf{Timing:} Friday signal, next-close trade, one-week hold; label = next-week factor-adjusted return, used only after it matures
+        \item \textbf{Validation:} rolling 156 weeks, last 26 validate behind a purge gap; refit every 13 weeks
+        \item \textbf{Portfolio:} long-only, $\le2\%$ a stock, $\le25\%$ a sector, 10 bps costs
+        \item \textbf{Test:} 107 weeks, Nov 2018 -- Nov 2020, including the 2020 crash
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.4\textwidth}
+      \begin{card}{Our question}\small
+        Does temporal deep learning add value over simpler models, and over \alert{no signal at all}?
+      \end{card}
+    \end{column}
+  \end{columns}
+  \note{\textbf{(1:00)} The two orange boxes are our contribution: a GRU for alpha and a conditional autoencoder for risk. Everything else is held fixed across all comparisons, so differences come from the model, not the plumbing. The universe is the top one hundred stocks by 2013 volume, frozen before any fitting. We form signals at Friday's close, trade at the next close, and a label only enters training once its week has ended. We refit quarterly on three years of data, validate on the last half year, and trade long-only with caps and ten basis points of costs, over one hundred and seven out-of-sample weeks including the 2020 crash. Our question is strict: does the model beat simpler models, and does it beat no signal at all?}
+\end{frame}
+
+% ---------------------------------------------------------------- 4. models
+\begin{frame}{Three signal models, one portfolio}
+  \begin{columns}[T]
+    \begin{column}{0.325\textwidth}
+      \begin{cardt}[oigrey]{3.6cm}{BASELINE}
+        {\large\bfseries ML ensemble}\\[3pt]
+        ElasticNet + random forest + XGBoost on this week's 21 features.
+      \end{cardt}
+    \end{column}
+    \begin{column}{0.325\textwidth}
+      \begin{cardt}[oigreen]{3.6cm}{CONTROL}
+        {\large\bfseries MLP}\\[3pt]
+        $21\rightarrow16$ ReLU $\rightarrow1$ on this week's features: nonlinear, no memory. 3 seeds.
+      \end{cardt}
+    \end{column}
+    \begin{column}{0.325\textwidth}
+      \begin{cardt}[oiblue]{3.6cm}{PRIMARY}
+        {\large\bfseries GRU, 12 weeks}\\[3pt]
+        12 weekly feature vectors $\rightarrow$ 16-unit GRU $\rightarrow$ score. 1,889 parameters, 3 seeds.
+      \end{cardt}
+    \end{column}
+  \end{columns}
+  \vspace{8pt}
+  \begin{card}{Training}
+    Within-date correlation (IC) loss, early stopping on validation IC, then a refit on every matured label. If the GRU beats the MLP, the sequence helps.
+  \end{card}
+  \note{\textbf{(0:45)} We compare three models under one portfolio. The baseline is the classical ensemble. The control is an MLP, the same kind of network but with no memory, so it only sees this week's features. The primary model is the GRU, which reads twelve weeks of features in order and has under two thousand parameters, deliberately small given how noisy returns are. The MLP isolates the question: if the GRU beats it, the sequence helps. All networks train on a within-date correlation loss, because only the ranking of stocks on each date reaches the portfolio.}
+\end{frame}
+
+% ---------------------------------------------------------------- 5. fixes
+\begin{frame}{Two rounds of fixes before comparing anything}
+  \scriptsize
+  \renewcommand{\arraystretch}{1.02}
+  \begin{tabular}{@{}p{1.15cm}p{0.44\textwidth}p{0.42\textwidth}@{}}
+    \toprule
+    \textbf{Round} & \textbf{Problem} & \textbf{Fix} \\
+    \midrule
+    Course $\rightarrow$ v1 & Target was a trailing alpha already known at time $t$ & Realized next-week factor-adjusted return \\
+     & Ledoit--Wolf fed returns as prices; failed all 108 weeks & Proper returns-based estimator \\
+     & Turnover ignored fully sold positions & Full-universe, drifted turnover and costs \\
+    \midrule
+    v1 $\rightarrow$ v2 & Optimizer saturated ($\sim150\%$/yr alpha per $\sigma$) & Grinold--Kahn alpha: $IC\,0.05\times\sigma\times z$ \\
+     & No naive benchmark & Equal-weight and zero-alpha minimum-variance books \\
+     & ElasticNet constant in 5 of 9 refits & Penalty chosen by validation IC \\
+     & Nets at validation MSE 1.000 (= predicting zero) & Within-date correlation (IC) loss \\
+     & One seed decided the result (Sharpe 0.23--0.34) & 3-seed GRU and MLP ensembles \\
+    \bottomrule
+  \end{tabular}
+  \vspace{1pt}
+
+  {\tiny v2 was designed after seeing v1's test, so v1 $\rightarrow$ v2 is not a clean out-of-sample comparison.}
+  \note{\textbf{(0:50)} Before testing any deep model we audited the pipeline twice. In the course notebook, the training target was a trailing alpha already known when you predict, so no model could learn a forecast; the shrinkage covariance silently failed every week; and turnover ignored positions that were sold. In the first version of the project, expected returns were scaled so large that the optimizer ignored risk and filled the position caps; ElasticNet collapsed to a constant in five of nine refits; the networks' validation error was exactly one, the error of predicting zero; and single seeds ranged from 0.23 to 0.34 Sharpe. We fixed each of these. One caveat: the second version was designed after seeing the first one's test, so that step is not a clean out-of-sample test.}
+\end{frame}
+
+% ---------------------------------------------------------------- 6. results table
+\begin{frame}{Out-of-sample performance: 107 weeks, after costs}
+  \centering
+  \small
+  \begin{tabular}{lrrrrrr}
+    \toprule
+    Strategy & CAGR & Sharpe & Sortino & Max DD & Win rate & Turnover \\
+    \midrule
+    \rowcolor{oiblue!12}\textbf{GRU 12w, 3 seeds} & \textbf{3.5\%} & \textbf{0.21} & \textbf{0.28} & $-36\%$ & 60\% & 16\% \\
+    MLP, 3 seeds           & 2.7\% & 0.18 & 0.23 & $-38\%$ & 61\% & 28\% \\
+    ML ensemble            & 1.4\% & 0.13 & 0.17 & $-40\%$ & 59\% & 30\% \\
+    GRU + ML blend         & 1.4\% & 0.13 & 0.17 & $-38\%$ & 59\% & 24\% \\
+    \midrule
+    \color{muted}Equal weight    & \color{muted}9.9\%  & \color{muted}0.42 & \color{muted}0.60 & \color{muted}$-39\%$ & \color{muted}64\% & \color{muted}3\% \\
+    \color{muted}Min variance    & \color{muted}7.1\%  & \color{muted}0.35 & \color{muted}0.49 & \color{muted}$-32\%$ & \color{muted}61\% & \color{muted}8\% \\
+    \color{muted}Market          & \color{muted}17.5\% & \color{muted}0.70 & \color{muted}1.00 & \color{muted}$-34\%$ & \color{muted}64\% & \color{muted}-- \\
+    \bottomrule
+  \end{tabular}
+
+  \vspace{6pt}
+  {\scriptsize Win rate: weeks beating cash. Turnover: average weekly rebalancing. Grey rows: no learned signal.}
+  \note{\textbf{(1:00)} These are the headline results after costs. The GRU has the best Sharpe of the learned strategies, 0.21 against 0.18 and 0.13, helped mostly by lower turnover. But the grey rows are what matter: equal weight and minimum variance, which use no signal, beat every learned strategy. The market did far better than all of them, which tells us the restricted universe, not the model, drives most of the gap.}
+\end{frame}
+
+% ---------------------------------------------------------------- 7. relative to equal weight
+\begin{frame}{Level with equal weight until 2020, then behind}
+  \centering
+  \includegraphics[width=0.68\textwidth]{figures/relative.png}
+
+  {\footnotesize Wealth vs equal weight. 2020 net Sharpe: GRU $-0.07$, equal weight $+0.33$.}
+  \note{\textbf{(0:50)} To strip out the universe effect, we divide each strategy's wealth by equal weight's. Through 2019 the GRU and the classical models are level with it. In the 2020 crash and recovery they fall behind, finishing eleven to fifteen percent lower, while minimum variance holds up better. That is a single episode of about forty-six weeks, so it is a warning, not a stable property of any model.}
+\end{frame}
+
+% ---------------------------------------------------------------- 8. statistics
+\begin{frame}{No difference survives the uncertainty of a two-year test}
+  \begin{columns}[T]
+    \begin{column}{0.66\textwidth}
+      \includegraphics[width=\textwidth]{figures/forest.png}
+    \end{column}
+    \begin{column}{0.32\textwidth}
+      \begin{card}[oired]{Reading}
+        Every interval contains zero. Ordering of the learned models changes with seed, machine and universe.
+      \end{card}
+      {\scriptsize 95\% paired block bootstrap, Holm-adjusted. A: model vs ML baseline. B: signal vs its own zero-alpha portfolio.}
+    \end{column}
+  \end{columns}
+  \note{\textbf{(0:50)} We tested every difference with a paired block bootstrap, corrected for multiple comparisons. The GRU beats the classical ensemble by 1.7 percent a year, but the interval runs from minus three to plus seven and the adjusted p-value is one. In the second family, each signal is compared with its own no-signal portfolio, and every point estimate is negative: using the signal did not beat not using it. We also checked that the conclusion survives a dollar-volume universe, other alpha scalings and higher costs; those are in the backup.}
+\end{frame}
+
+% ---------------------------------------------------------------- 9. our ablations
+\begin{frame}{Ablations: nothing beats the null}
+  \centering
+  \includegraphics[width=0.62\textwidth]{figures/ablation.png}
+  \vspace{0pt}
+
+  \statsm{0.020 vs 0.015}{IC: full GRU vs shuffled labels}{oiblue}\hfill
+  \stat{45\%}{of random portfolios beat the GRU's Sharpe}{oired}\hfill
+  \stat{0.07--0.25}{variants' Sharpe, inside random 0.03--0.28}{oigreen}
+
+  \vspace{2pt}
+  {\tiny 5 seeds per variant. Orange band: 20 random-score portfolios.}
+  \note{\textbf{(1:15)} In our ablation study we change one thing at a time, with five seeds each: drop a feature group, use squared error instead of the correlation loss, skip the refit, and two controls. On the left are mean weekly rank correlations with ninety-five percent intervals, and every interval includes zero. The orange bar is a model trained on shuffled labels, which has no skill, at 0.015 against 0.020 for the real model, so we cannot tell ours from one that learned nothing. On the right, the orange band is the Sharpe range of twenty random-score portfolios through the same optimizer. Every variant sits inside it, and forty-five percent of random portfolios beat the full GRU. Secondary findings, none significant: dropping factor betas is the only removal that consistently lowers the correlation.}
+\end{frame}
+
+% ---------------------------------------------------------------- 10. autoencoder method
+\begin{frame}{Risk model: a conditional autoencoder factor covariance}
+  \centering
+  \begin{tikzpicture}[node distance=0.4cm]
+    \node[box, text width=2.3cm] (z) {Stock characteristics\\$z_{i,t}$ (21 + const)};
+    \node[dl, text width=2.0cm, right=0.6cm of z] (bnet) {Beta network\\(shared by all stocks)};
+    \node[box, text width=1.2cm, right=0.6cm of bnet] (B) {$B_t$\\$N\times K$};
+    \node[box, text width=2.3cm, below=0.9cm of z] (x) {Managed portfolios\\$x_s=(Z'Z)^{-1}Z'r_{s+1}$};
+    \node[dl, text width=2.0cm, right=0.6cm of x] (fl) {Linear factor layer};
+    \node[box, text width=1.2cm, right=0.6cm of fl] (f) {$f$\\$K$ factors};
+    \node[draw=oiblue!70!black, thick, rounded corners=3pt, fill=oigreen!15, right=0.9cm of $(B)!0.5!(f)$,
+          align=center, font=\small, inner sep=5pt] (sigma) {$\Sigma_t = B_t\,\Sigma_f\,B_t' + D$};
+    \draw[arr] (z) -- (bnet); \draw[arr] (bnet) -- (B);
+    \draw[arr] (x) -- (fl); \draw[arr] (fl) -- (f);
+    \draw[arr] (B) -- (sigma); \draw[arr] (f) -- (sigma);
+  \end{tikzpicture}
+
+  \vspace{6pt}
+  \begin{columns}[T]
+    \begin{column}{0.5\textwidth}
+      \begin{itemize}
+        \item From the Deep Factor Models lecture (Gu--Kelly--Xiu)
+        \item $\Sigma_f$ and diagonal $D$ from the trailing 52 weeks
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.5\textwidth}
+      \begin{itemize}
+        \item Compared with sample, Ledoit--Wolf and PCA factor models
+        \item Estimate at $t$ uses only returns up to $t$ (tested)
+      \end{itemize}
+    \end{column}
+  \end{columns}
+  \note{\textbf{(0:50)} For risk, we replaced Ledoit-Wolf with the conditional autoencoder from the Deep Factor Models lecture. A small network maps each stock's characteristics, plus a constant, to its exposures to a few factors, with weights shared across stocks. The factors come from a linear layer on managed portfolios. The covariance is the standard factor form: exposures times factor covariance times exposures transposed, plus diagonal residual variance. We compare it with the sample covariance, Ledoit-Wolf and a PCA factor model. A bug worth knowing about: our first version had no constant characteristic, so it could not represent the market move and understated risk by a factor of four.}
+\end{frame}
+
+% ---------------------------------------------------------------- 11. autoencoder results
+\begin{frame}{Better risk forecasts, but portfolios barely notice}
+  \begin{columns}[T]
+    \begin{column}{0.49\textwidth}
+      \includegraphics[width=0.92\textwidth]{figures/loglik.png}
+
+      {\tiny Likelihood gain over Ledoit--Wolf (95\% CI).}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \includegraphics[width=0.92\textwidth]{figures/risk_grid.png}
+
+      {\tiny Net Sharpe by risk model, same alpha signals.}
+    \end{column}
+  \end{columns}
+  \vspace{2pt}
+  \begin{itemize}\footnotesize
+    \item Likelihood gain $+0.10$ to $+0.14$ per name ($t=3.9$ to $5.7$); risk understated $1.32\times$ vs $1.51\times$
+    \item Sharpe: no risk model beats Ledoit--Wolf (smallest Holm $p=0.47$); a \alert{singular} sample covariance does as well
+    \item Why: a 2\% cap on 100 names forces ${\sim}50$ holdings whatever $\Sigma$ is; autoencoder turnover $0.22$ vs $0.08$
+  \end{itemize}
+  \note{\textbf{(1:15)} On forecasting accuracy the autoencoder helps. Measured by the likelihood of each week's realized returns under each model's covariance, all three autoencoder variants beat Ledoit-Wolf by about a tenth of a unit per name, with t-statistics between four and six, and they are better calibrated. But the right-hand chart shows the portfolios barely move: the lines are flat, no risk model is significantly different from Ledoit-Wolf, and even a singular sample covariance performs the same. The reason is the constraints: a two percent cap on a hundred stocks forces about fifty holdings whatever the covariance, so the risk model has little room to act. The autoencoder also changes weekly, which more than doubles turnover and costs money.}
+\end{frame}
+
+% ---------------------------------------------------------------- 12. takeaways
+\begin{frame}{What this project shows}
+  \begin{columns}[T]
+    \begin{column}{0.49\textwidth}
+      \begin{cardh}{1 \ Memory added nothing}
+        GRU IC matches a shuffled-label control; Sharpe is inside the random range.
+      \end{cardh}
+      \begin{cardh}{3 \ Better risk forecast, same portfolio}
+        The autoencoder wins on likelihood and calibration, not under tight caps.
+      \end{cardh}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \begin{cardh}[oired]{2 \ Benchmarks change the story}
+        Equal weight beats every model; without it v1 looked like the networks helped.
+      \end{cardh}
+      \begin{cardh}[oired]{4 \ Valid beats flattering}
+        Calibration lowered Sharpe; reverting after seeing the test is data snooping.
+      \end{cardh}
+    \end{column}
+  \end{columns}
+  \begin{card}[oigreen]{Takeaway}\footnotesize
+    In a noisy test, a null control and a luck distribution turn ``the Sharpe went up'' into an answer.
+  \end{card}
+  \vfill
+  {\tiny \textbf{Limits:} 107 weeks, survivor universe, v2 designed after seeing v1. \textbf{Next:} longer point-in-time sample, looser cap. Built on the course baseline (O.~Missaoui); AI assistance was used, see the course disclosure policy. Code: \texttt{mth9889-gru-equity-strategy}, branches \texttt{lding}, \texttt{Rose}.}
+  \note{\textbf{(1:00)} To conclude. First, memory added nothing measurable: the GRU is indistinguishable from a model trained on shuffled labels and sits inside the range of random portfolios. Second, benchmarks change the story: equal weight beats every model, and without it the first version looked as if the networks helped. Third, the autoencoder forecasts risk better but not under tight caps. Fourth, valid beats flattering: switching back to the uncalibrated alphas after seeing the test would be data snooping. The lesson is that a null control and a luck distribution turn a higher Sharpe ratio into a defensible answer. Limits: a short sample with one crash and a survivor universe; next, a longer point-in-time test and looser caps. Thank you; we are happy to take questions.}
+\end{frame}
+
+% ================================================================ backup
+\appendix
+
+\begin{frame}{Backup: equity curves, net of costs}
+  \centering
+  \includegraphics[width=0.74\textwidth]{figures/equity.png}
+
+  {\small CAGR: GRU 3.5\%, equal weight 9.9\%, market 17.5\%. Max drawdown: GRU $-36\%$, market $-34\%$.}
+  \note{Backup. Through 2019 all strategies track closely; the separation appears in 2020. The market, dashed, ends well above every hundred-stock book including equal weight.}
+\end{frame}
+
+\begin{frame}{Backup: alpha model, a 12-week GRU}
+  \centering
+  \begin{tikzpicture}[node distance=0.35cm]
+    \node[cell] (g1) {GRU};
+    \node[cell, right=of g1] (g2) {GRU};
+    \node[right=0.25cm of g2] (dots) {$\cdots$};
+    \node[cell, right=0.25cm of dots] (g3) {GRU};
+    \node[cell, fill=oiorange!25, draw=oiorange!80!black, right=0.7cm of g3] (lin) {Linear};
+    \node[right=0.5cm of lin] (score) {score};
+    \foreach \x/\l in {g1/{week $t{-}11$}, g2/{week $t{-}10$}, g3/{week $t$}}
+      { \node[below=0.8cm of \x, font=\scriptsize] (in\x) {\l}; \draw[arr] (in\x) -- node[right, font=\tiny]{21 features} (\x); }
+    \draw[arr] (g1) -- (g2); \draw[arr] (g2) -- (dots); \draw[arr] (dots) -- (g3);
+    \draw[arr] (g3) -- node[above, font=\tiny]{$h_T$ (16)} (lin);
+    \draw[arr] (lin) -- (score);
+  \end{tikzpicture}
+
+  \vspace{6pt}
+  \begin{columns}[T]
+    \begin{column}{0.5\textwidth}
+      \begin{itemize}
+        \item 1,889 parameters; 3-seed ensemble
+        \item Loss: negative within-date correlation (IC)
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.5\textwidth}
+      \begin{itemize}
+        \item Early stopping on validation IC; refit on all matured labels
+        \item Controls: MLP (no sequence), ML ensemble, windows 4/26
+      \end{itemize}
+    \end{column}
+  \end{columns}
+  \note{Backup. The GRU reads each stock's last twelve weekly feature vectors in order, twenty-one features per week. The final memory state goes through a linear layer to one score per stock. The last of the twelve steps is the signal Friday, so nothing after it is used.}
+\end{frame}
+
+\begin{frame}{Backup: prediction quality is thin and does not rank Sharpe}
+  \centering
+  \includegraphics[width=0.84\textwidth]{figures/seeds_windows.png}
+
+  {\small IC $t$-statistics across 107 weeks: GRU 3 seeds 1.03, MLP 3 seeds 1.77, ML 2.00. One week's IC has a standard error of about 0.10.}
+  \note{Backup. Mean rank correlation and Sharpe for each model, seed and window. The ordering differs between panels, and single seeds of the same twelve-week GRU range from 0.16 to 0.25 in Sharpe, a spread larger than the gap to the baseline.}
+\end{frame}
+
+\begin{frame}{Backup: changing universe, alpha scale or costs does not change the answer}
+  \small
+  \begin{columns}[T]
+    \begin{column}{0.325\textwidth}
+      \begin{cardt}[oiblue]{4.9cm}{DOLLAR-VOLUME UNIVERSE}
+        \begin{tabular}{@{}lr@{}} \toprule Sharpe & \\ \midrule GRU 3 seeds & 0.14 \\ ML ensemble & 0.19 \\ Equal weight & 0.29 \\ Market & 0.70 \\ \bottomrule \end{tabular}\\[3pt]
+        GRU vs ML: $-1.3\%$ a year, Holm $p=1.00$
+      \end{cardt}
+    \end{column}
+    \begin{column}{0.325\textwidth}
+      \begin{cardt}[oiblue]{4.9cm}{ALPHA SCALING (GRU)}
+        \begin{tabular}{@{}lrr@{}} \toprule Scale & Sharpe & MV overlap \\ \midrule IC 0.02 & 0.26 & 83\% \\ IC 0.05 & 0.21 & 73\% \\ IC 0.10 & 0.23 & 66\% \\ v1 scaling & 0.37 & 55\% \\ \bottomrule \end{tabular}\\[3pt]
+        IC 0.05 fixed in advance; the rest is sensitivity. Equal weight: 0.42.
+      \end{cardt}
+    \end{column}
+    \begin{column}{0.325\textwidth}
+      \begin{cardt}[oiblue]{4.9cm}{TRADING COSTS}
+        \begin{tabular}{@{}lrr@{}} \toprule Cost & GRU & ML \\ \midrule 0 bps & 0.24 & 0.19 \\ 10 bps & 0.21 & 0.13 \\ 25 bps & 0.15 & 0.03 \\ 50 bps & 0.06 & $-0.13$ \\ \bottomrule \end{tabular}\\[3pt]
+        Same weights repriced at each cost. Equal weight: 0.43 at 0 bps.
+      \end{cardt}
+    \end{column}
+  \end{columns}
+  \note{Backup. Ranking by dollar volume, the GRU falls below the classical baseline, so its sign flips. Alpha scaling moves the GRU between 0.21 and 0.26; only the original uncalibrated scaling gives 0.37, and we fixed ours in advance. At any cost from zero to fifty basis points equal weight stays ahead.}
+\end{frame}
+
+\begin{frame}{Backup: the calibrated portfolio rule, not the new training, lowered the Sharpe}
+  \centering
+  \small
+  \begin{tabular}{lrrrr}
+    \toprule
+    Net Sharpe & \shortstack{v1 signals\\v1 portfolio} & \shortstack{v2 signals\\v1 portfolio} & \shortstack{v1 signals\\v2 portfolio} & \shortstack{v2 signals\\v2 portfolio} \\
+    \midrule
+    ML ensemble & 0.26 & 0.36 & 0.19 & 0.13 \\
+    MLP         & 0.47 & 0.37 & 0.31 & 0.18 \\
+    GRU 12w     & 0.34 & 0.37 & 0.23 & 0.21 \\
+    \bottomrule
+  \end{tabular}
+
+  \vspace{8pt}
+  \begin{columns}[T]
+    \begin{column}{0.4\textwidth}
+      \begin{card}{Portfolio rule, v1 $\rightarrow$ v2}\small $-0.16$ Sharpe on average (columns 1$\to$3, 2$\to$4)\end{card}
+    \end{column}
+    \begin{column}{0.4\textwidth}
+      \begin{card}{Signal training, v1 $\rightarrow$ v2}\small $-0.03$ Sharpe on average (columns 1$\to$2, 3$\to$4)\end{card}
+    \end{column}
+  \end{columns}
+  \vspace{2pt}
+  {\scriptsize ``v1 signals'' are the original single-seed models. Holdings overlap with minimum variance, GRU: 55\% with v1 scaling vs 73\% with IC 0.05.}
+  \note{Backup. Each cell re-trades one set of saved scores through one portfolio rule. Switching to the calibrated alpha lowered Sharpe by 0.16 on average, while the new training changed it by 0.03. The calibrated rule is the sound one because it lets the risk model act, so we did not switch back after seeing the test.}
+\end{frame}
+
+\begin{frame}{Backup: limitations and next steps}
+  \small
+  \begin{columns}[T]
+    \begin{column}{0.5\textwidth}
+      \textbf{Limitations}
+      \begin{itemize}
+        \item 107 weeks, one regime shock: rules out large effects only
+        \item Survivorship bias; static sectors
+        \item v2 was designed after seeing the first test results
+        \item Risk-model grid reuses saved alpha scores
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.5\textwidth}
+      \textbf{Next steps}
+      \begin{itemize}
+        \item Point-in-time universe and a longer test
+        \item Looser position cap or a tilt around equal weight
+        \item Raw return sequences the features do not summarize; cross-sectional attention
+        \item More seeds; multi-task and teacher--student GRU
+      \end{itemize}
+    \end{column}
+  \end{columns}
+  \note{Backup. A short sample with one crash can only rule out large effects; the stock list has survivorship bias; and the second version was designed after seeing the first version's test, so its p-values are somewhat optimistic.}
+\end{frame}
+
+\begin{frame}{Backup: risk-model quality and portfolio grid}
+  \centering
+  \resizebox{\textwidth}{!}{%
+  \begin{tabular}{lrrrrrr}
+    \toprule
+    Risk model & Log-lik/name & Realized/pred.\ vol & Min-var turnover & Sharpe: min var & Sharpe: GRU & Sharpe: ML \\
+    \midrule
+    sample        & $-1.2\times10^{6}$ & 1.38 & 0.08 & 0.356 & 0.208 & 0.151 \\
+    Ledoit--Wolf  & 1.716 & 1.51 & 0.08 & 0.355 & 0.205 & 0.131 \\
+    PCA $K{=}3$   & 1.797 & 1.55 & 0.05 & 0.363 & 0.232 & 0.188 \\
+    PCA $K{=}5$   & 1.786 & 1.55 & 0.05 & 0.350 & 0.271 & 0.204 \\
+    AE linear $K{=}3$ & 1.853 & 1.33 & 0.22 & 0.382 & 0.225 & 0.195 \\
+    AE deep $K{=}3$   & 1.820 & 1.37 & 0.22 & 0.302 & 0.196 & 0.115 \\
+    AE deep $K{=}5$   & 1.843 & 1.32 & 0.22 & 0.356 & 0.256 & 0.160 \\
+    \bottomrule
+  \end{tabular}}
+  \vspace{6pt}
+
+  \small Equal weight: Sharpe 0.42 in every row. AE = conditional autoencoder.
+  \note{Backup. The log-likelihood is the mean-zero Gaussian likelihood of each week's realized returns, per name. The realized-to-predicted volatility ratio is for the minimum-variance portfolio. All Sharpe differences across rows are within noise.}
+\end{frame}
+
+\begin{frame}{Backup: ablation numbers}
+  \centering
+  \scriptsize
+  \begin{tabular}{lrrrrr}
+    \toprule
+    Variant & Features & Ensemble IC & IC $t$ & $\Delta$IC vs full ($t$) & Sharpe \\
+    \midrule
+    Full GRU          & 21 & 0.0196 & 1.04 & --              & 0.122 \\
+    $-$ momentum      & 17 & 0.0330 & 1.84 & $+0.013$ (0.66) & 0.223 \\
+    $-$ reversal      & 19 & 0.0276 & 1.46 & $+0.008$ (0.85) & 0.126 \\
+    $-$ volatility    & 17 & 0.0230 & 1.27 & $+0.003$ (0.25) & 0.153 \\
+    $-$ technical     & 15 & 0.0300 & 1.57 & $+0.010$ (1.04) & 0.245 \\
+    $-$ factor betas  & 16 & 0.0071 & 0.47 & $-0.013$ ($-0.62$) & 0.065 \\
+    MSE loss          & 21 & 0.0329 & 1.80 & $+0.013$ (1.45) & 0.157 \\
+    No refit          & 21 & 0.0073 & 0.39 & $-0.012$ ($-2.13$) & 0.151 \\
+    Shuffled labels   & 21 & 0.0146 & 0.90 & $-0.005$ ($-0.27$) & 0.245 \\
+    \bottomrule
+  \end{tabular}
+  \vspace{6pt}
+
+  \normalsize Random scores (20 draws): Sharpe mean 0.13, sd 0.07, range 0.03--0.28.
+  \note{Backup. No refit has the largest paired IC difference, t of minus 2.1, but with eight comparisons it is not significant after correction, and its Sharpe moves the other way. Dropping technical features has an unadjusted mean-return p-value of 0.009, adjusted 0.07, with no matching IC difference. The full GRU here uses five seeds, so its Sharpe of 0.12 differs from the three-seed 0.21 in the main results; changing the ensemble composition moves Sharpe by about 0.08.}
+\end{frame}
