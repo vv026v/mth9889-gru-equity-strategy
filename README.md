@@ -91,6 +91,16 @@ conditional-autoencoder factor covariance compared with sample, Ledoit-Wolf and 
 Read [results_rose/REPORT.md](results_rose/REPORT.md). Reproduce with
 `python scripts/run_ablations.py --seeds 5` and `python scripts/run_covariance.py`.
 
+## Why the GRU did not help (diagnostics)
+
+Why neither memory (GRU) nor nonlinearity (trees, MLP) beat a linear model or equal weight: the features
+carry a tiny signal (best IC 0.034, about 0.1% of next-week variance), they already summarize the history a
+GRU would read (median week-to-week rank correlation 0.95), the strongest relationships changed sign in
+2020, and a long-only 2%-capped book on 100 names leaves a 107-week test unable to see an edge this small
+(GRU vs ML t ≈ 0.7; about 17 years of data for t = 2). Read
+[results_diagnostics/REPORT.md](results_diagnostics/REPORT.md); reproduce with
+`python scripts/diagnose_signal.py` (a few minutes, no retraining).
+
 ## Design fixed before evaluation
 
 - Top 100 average-share-volume stocks from 2013 only, frozen; 21 features at Friday close; trade at the next

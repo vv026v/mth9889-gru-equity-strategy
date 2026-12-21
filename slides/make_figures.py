@@ -157,4 +157,30 @@ ax.grid(axis="y", alpha=0)
 fig.tight_layout()
 fig.savefig(OUT / "forest.png")
 plt.close(fig)
+
+# 8. Diagnostics: the strongest pre-test features by period (needs scripts/diagnose_signal.py first) -----
+bp = pd.read_csv(ROOT / "results_diagnostics" / "feature_ic_by_period.csv")
+pre = bp[bp.period == "pre_test"].set_index("feature")
+top = pre.ic_t_stat.abs().sort_values(ascending=False).index[:6]
+pretty = {"rev_2w": "2-week reversal", "rev_1w": "1-week reversal", "beta_Mkt-RF": "Market beta",
+          "dist_ma_10w": "Distance to 10-week MA", "mom_4w": "4-week momentum", "beta_RMW": "Profitability beta"}
+# Middle grey is #8C8C8C, not GREY: blue vs #7F7F7F is below the normal-vision separation floor.
+periods = [("pre_test", "2000 - Oct 2018 (learned from)", BLUE, .24), ("test_2018_2019", "Test: Nov 2018 - 2019", "#8C8C8C", 0),
+           ("test_2020", "Test: 2020", RED, -.24)]
+fig, ax = plt.subplots(figsize=(7.6, 3.7))
+ypos = np.arange(len(top))[::-1]
+for key, label, color, off in periods:
+    sub = bp[bp.period == key].set_index("feature").loc[top]
+    half = 1.96 * (sub.mean_rank_ic / sub.ic_t_stat).abs()
+    ax.hlines(ypos + off, sub.mean_rank_ic - half, sub.mean_rank_ic + half, color=color, lw=2, alpha=.45)
+    ax.plot(sub.mean_rank_ic, ypos + off, "o", color=color, ms=7, mec="white", mew=1.2, label=label)
+ax.axvline(0, color="black", lw=.8)
+ax.set_yticks(ypos, [pretty.get(f, f) for f in top])
+ax.set_xticks(np.arange(-.10, .101, .05))
+ax.set_xlabel("Mean weekly rank IC with next-week residual return (95% CI)")
+ax.grid(axis="y", alpha=0)
+ax.legend(frameon=False, fontsize=8.5, ncol=3, loc="lower center", bbox_to_anchor=(.42, 1.0))
+fig.tight_layout()
+fig.savefig(OUT / "ic_flip.png")
+plt.close(fig)
 print("figures:", sorted(p.name for p in OUT.iterdir()))

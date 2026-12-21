@@ -1,7 +1,8 @@
-% 12-minute deck: 12 main slides + backup. Merges the teammate's v2 slides (setup, v1 review,
+% 12-minute deck: 13 main slides + backup. Merges the teammate's v2 slides (setup, v1 review,
 % results, statistics, robustness) with our Rose extension (ablations, autoencoder risk model).
 % Each \note{...} is the speaker script for its frame; the (m:ss) tag is the time budget.
-% Numbers: results/ (v2 run) and results_rose/ (ablations, risk models). Figures: make_figures.py.
+% Numbers: results/ (v2 run), results_rose/ (ablations, risk models) and results_diagnostics/
+% (why the GRU did not help, scripts/diagnose_signal.py). Figures: make_figures.py.
 
 % ---------------------------------------------------------------- 1. title
 \begin{frame}[plain,noframenumbering]
@@ -183,7 +184,35 @@
   \note{\textbf{(1:15)} In our ablation study we change one thing at a time, with five seeds each: drop a feature group, use squared error instead of the correlation loss, skip the refit, and two controls. On the left are mean weekly rank correlations with ninety-five percent intervals, and every interval includes zero. The orange bar is a model trained on shuffled labels, which has no skill, at 0.015 against 0.020 for the real model, so we cannot tell ours from one that learned nothing. On the right, the orange band is the Sharpe range of twenty random-score portfolios through the same optimizer. Every variant sits inside it, and forty-five percent of random portfolios beat the full GRU. Secondary findings, none significant: dropping factor betas is the only removal that consistently lowers the correlation.}
 \end{frame}
 
-% ---------------------------------------------------------------- 10. autoencoder method
+% ---------------------------------------------------------------- 10. why (diagnostics)
+\begin{frame}{Why memory and nonlinearity had nothing to add}
+  \begin{columns}[T]
+    \begin{column}{0.49\textwidth}
+      \begin{cardh}{1 \ Tiny signal, noisy target}
+        Best IC 0.034 ($R^2\approx0.1\%$). In training, 1 of 21 features has $|t|>2$.
+      \end{cardh}
+      \begin{cardh}{2 \ History already in the features}
+        Inputs are trailing windows (lag-1 corr.\ 0.95); 4--26 week windows tie.
+      \end{cardh}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \begin{cardh}[oired]{3 \ Relationships flipped in 2020}
+        5 of the top 6 features changed sign. Learned books: 2020 Sharpe $<0$.
+      \end{cardh}
+      \begin{cardh}[oired]{4 \ The test cannot see it}
+        Books share ${\sim}80\%$ of holdings. GRU vs ML $t\approx0.7$: 17 years to $t=2$.
+      \end{cardh}
+    \end{column}
+  \end{columns}
+  \begin{card}[oigreen]{So}\footnotesize
+    Flexible models amplify a signal; here it was weak, already summarized and unstable, and a two-year test cannot see a small edge.
+  \end{card}
+  \vfill
+  {\tiny Computed from the data and saved results, no retraining: \texttt{scripts/diagnose\_signal.py}, \texttt{results\_diagnostics/REPORT.md}.}
+  \note{\textbf{(1:00)} So why did neither memory nor nonlinearity help? We measured four reasons. First, the signal is tiny: the best model's rank correlation is 0.034, about a tenth of a percent of next week's variance, and in the three years each model trains on, only one of the twenty-one features is significant on its own. A flexible model has little to amplify and mostly fits noise. Second, the history the GRU reads is already in its inputs: momentum, volatility and betas are trailing windows whose ranking barely changes from one week to the next, so twelve weeks of them mostly repeat, and four-, twelve- and twenty-six-week windows perform alike. Third, five of the six strongest relationships changed sign in 2020, so fitting the past more closely did not help. Fourth, the portfolios share about eighty percent of their holdings; at the GRU's edge over the ensemble it would take about seventeen years of data to be significant.}
+\end{frame}
+
+% ---------------------------------------------------------------- 11. autoencoder method
 \begin{frame}{Risk model: a conditional autoencoder factor covariance}
   \centering
   \begin{tikzpicture}[node distance=0.4cm]
@@ -218,7 +247,7 @@
   \note{\textbf{(0:50)} For risk, we replaced Ledoit-Wolf with the conditional autoencoder from the Deep Factor Models lecture. A small network maps each stock's characteristics, plus a constant, to its exposures to a few factors, with weights shared across stocks. The factors come from a linear layer on managed portfolios. The covariance is the standard factor form: exposures times factor covariance times exposures transposed, plus diagonal residual variance. We compare it with the sample covariance, Ledoit-Wolf and a PCA factor model. A bug worth knowing about: our first version had no constant characteristic, so it could not represent the market move and understated risk by a factor of four.}
 \end{frame}
 
-% ---------------------------------------------------------------- 11. autoencoder results
+% ---------------------------------------------------------------- 12. autoencoder results
 \begin{frame}{Better risk forecasts, but portfolios barely notice}
   \begin{columns}[T]
     \begin{column}{0.49\textwidth}
@@ -241,7 +270,7 @@
   \note{\textbf{(1:15)} On forecasting accuracy the autoencoder helps. Measured by the likelihood of each week's realized returns under each model's covariance, all three autoencoder variants beat Ledoit-Wolf by about a tenth of a unit per name, with t-statistics between four and six, and they are better calibrated. But the right-hand chart shows the portfolios barely move: the lines are flat, no risk model is significantly different from Ledoit-Wolf, and even a singular sample covariance performs the same. The reason is the constraints: a two percent cap on a hundred stocks forces about fifty holdings whatever the covariance, so the risk model has little room to act. The autoencoder also changes weekly, which more than doubles turnover and costs money.}
 \end{frame}
 
-% ---------------------------------------------------------------- 12. takeaways
+% ---------------------------------------------------------------- 13. takeaways
 \begin{frame}{What this project shows}
   \begin{columns}[T]
     \begin{column}{0.49\textwidth}
@@ -443,4 +472,47 @@
 
   \normalsize Random scores (20 draws): Sharpe mean 0.13, sd 0.07, range 0.03--0.28.
   \note{Backup. No refit has the largest paired IC difference, t of minus 2.1, but with eight comparisons it is not significant after correction, and its Sharpe moves the other way. Dropping technical features has an unadjusted mean-return p-value of 0.009, adjusted 0.07, with no matching IC difference. The full GRU here uses five seeds, so its Sharpe of 0.12 differs from the three-seed 0.21 in the main results; changing the ensemble composition moves Sharpe by about 0.08.}
+\end{frame}
+
+\begin{frame}{Backup: the strongest relationships changed sign in the test}
+  \centering
+  \includegraphics[width=0.74\textwidth]{figures/ic_flip.png}
+
+  {\scriptsize Six strongest features by pre-test $|t|$. In the 3 years before the test only market beta has $|t|>2$.\\
+  Each test-period IC is noisy alone; 5 of 6 flip together. Net Sharpe before 2020: learned 0.54--0.66, equal weight 0.65; in 2020: learned $-0.19$ to $-0.03$, equal weight 0.33.}
+  \note{Backup. Each dot is a feature's mean weekly rank correlation with next week's residual return, with a ninety-five percent interval. Blue is the history the models learn from; grey and orange are the test. In 2020 short-term reversal stopped working and recent winners kept winning. Each test value is noisy on its own, but five of six flipped together, and the portfolios split the same way: level with equal weight before 2020, negative Sharpe for every learned signal in 2020.}
+\end{frame}
+
+\begin{frame}{Backup: slow features, and a test with little power}
+  \begin{columns}[T]
+    \begin{column}{0.56\textwidth}
+      \scriptsize
+      \begin{tabular}{@{}lrrrr@{}}
+        \toprule
+        Feature & Lag 1 & Lag 11 & IC & IC, 11 weeks old \\
+        \midrule
+        26-week volatility & 0.99 & 0.88 & $+0.012$ & $+0.013$ \\
+        Market beta        & 0.98 & 0.81 & $-0.026$ & $-0.016$ \\
+        52-week momentum   & 0.97 & 0.77 & $+0.007$ & $+0.013$ \\
+        12-week momentum   & 0.89 & 0.09 & $-0.006$ & $+0.005$ \\
+        Distance to 10w MA & 0.81 & 0.01 & $-0.015$ & $+0.014$ \\
+        4-week momentum    & 0.70 & 0.01 & $-0.014$ & $+0.014$ \\
+        2-week reversal    & 0.44 & 0.00 & $+0.024$ & $-0.019$ \\
+        1-week reversal    & $-0.03$ & 0.00 & $+0.022$ & $-0.016$ \\
+        \midrule
+        Median of 21       & 0.95 & 0.34 & & \\
+        \bottomrule
+      \end{tabular}\\[3pt]
+      {\tiny Lag $k$: rank correlation of a feature with itself $k$ weeks earlier. IC: 2000 -- Oct 2018.}
+    \end{column}
+    \begin{column}{0.4\textwidth}
+      \begin{card}{Old values reverse sign}
+        Recent moves reverse, moves from three months ago continue. Multi-horizon momentum already encodes that linearly.
+      \end{card}
+      \begin{card}[oired]{Power}
+        GRU vs ML: $+1.7\%$ a year, tracking error 3.4\%, $t=0.7$; ${\sim}17$ years to reach $t=2$. An IC gain of 0.01 needs 3--34 years.
+      \end{card}
+    \end{column}
+  \end{columns}
+  \note{Backup. Most features are trailing windows that barely change from week to week, so a twelve-week sequence repeats them. The fast ones have a known term structure: their value from eleven weeks ago predicts with the opposite sign to today's, which differences between momentum horizons already capture. On the right, power: with 3.4 percent tracking error between the GRU and the ensemble, a two-year test can only detect large differences.}
 \end{frame}

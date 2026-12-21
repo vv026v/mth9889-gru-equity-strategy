@@ -1,0 +1,8 @@
+strategy,holdings,sharpe_before_2020,weeks_before_2020,sharpe_in_2020,weeks_in_2020
+"GRU 12w, 3 seeds",52.7664,0.6522,61,-0.0700,46
+"MLP, 3 seeds",53.1495,0.5378,61,-0.0331,46
+ML ensemble,53.2897,0.6646,61,-0.1870,46
+GRU + ML blend,52.8972,0.6265,61,-0.1801,46
+Equal weight,100.0000,0.6481,61,0.3290,46
+Min variance,56.2336,0.7284,61,0.1581,46
+Market,,0.8527,61,0.6589,46

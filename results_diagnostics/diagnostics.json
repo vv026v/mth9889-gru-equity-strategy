@@ -1,0 +1,25 @@
+{
+  "label_lag1_rank_autocorr": -0.009970574124333286,
+  "median_feature_lag1": 0.9465480824682706,
+  "median_feature_lag11": 0.34271790299859867,
+  "features_t_above_2_pre_test": 8,
+  "features_t_above_2_train_span": 1,
+  "mean_abs_feature_ic": 0.00925834473656854,
+  "best_model_ic": 0.0336108751062022,
+  "best_model_r2": 0.0011296909254047227,
+  "gru_parameters": 1889,
+  "rows_per_refit": 15600,
+  "flipped_in_2020": [
+    "rev_2w",
+    "rev_1w",
+    "beta_Mkt-RF",
+    "dist_ma_10w",
+    "mom_4w"
+  ],
+  "learned_sharpe_2020_max": -0.03307707424305935,
+  "mean_holdings_learned": 53.02570093457944,
+  "gru_vs_ml_t": 0.6956543828059585,
+  "gru_vs_ml_years_for_t2": 17.008004970120425,
+  "ic_gain_years_min": 2.7764560502892213,
+  "ic_gain_years_max": 33.67308171382486
+}

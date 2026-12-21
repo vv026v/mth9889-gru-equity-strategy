@@ -1,0 +1,5 @@
+pair,holdings_overlap,return_correlation,tracking_error
+"GRU 12w, 3 seeds vs ML ensemble",0.7808,0.9921,0.0343
+"GRU 12w, 3 seeds vs MLP, 3 seeds",0.8122,0.9942,0.0273
+"GRU 12w, 3 seeds vs Equal weight",0.5144,0.9833,0.0664
+"GRU 12w, 3 seeds vs Min variance",0.7285,0.9884,0.0410
