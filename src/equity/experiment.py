@@ -47,13 +47,20 @@ def _groups(dates, mask):
     return np.broadcast_to(np.asarray(dates)[:, None], mask.shape)[mask]
 
 
-def train_and_predict(panel, config, test_ids, output, checkpoints):
+def train_and_predict(panel, config, test_ids, output, checkpoints,
+                      minimum_train_weeks=80, fit_configs=None):
+    """Default experiment, with explicit hooks for the isolated history-window study.
+
+    Short-window runs can lower the date guard without changing the default experiment;
+    sample-count, maturity and purging checks still apply. fit_configs may omit auxiliary
+    window models, but must retain the MLP and primary-GRU ensemble members.
+    """
     sequences, masks = {}, {}
     for length in config.sequence_lengths:
         sequences[length], masks[length] = make_sequences(panel, length)
     # All comparisons use the same eligible stock/date rows, including ablations.
     common = masks[max(config.sequence_lengths)]
-    configs = neural_configs(config)
+    configs = neural_configs(config) if fit_configs is None else fit_configs
     pred_names = ["elasticnet", "random_forest", "xgboost", "ml_ensemble"] + [c[0] for c in configs]
     predictions = {name: np.full((len(test_ids), len(panel.tickers)), np.nan) for name in pred_names}
     logs, curves, audits = [], [], []
@@ -63,7 +70,7 @@ def train_and_predict(panel, config, test_ids, output, checkpoints):
         if step % config.refit_weeks == 0:
             available = training_dates(panel, t, config)
             train_dates, val_dates = chronological_split(panel, available, config.validation_weeks)
-            if len(train_dates) < 80:
+            if len(train_dates) < minimum_train_weeks:
                 raise ValueError("Insufficient historical training dates")
             masks_ = {k: common[d] & np.isfinite(panel.y[d]) for k, d in
                       (("train", train_dates), ("val", val_dates), ("all", available))}
@@ -133,12 +140,14 @@ def train_and_predict(panel, config, test_ids, output, checkpoints):
 
 
 def backtest(panel, test_ids, predictions, scales, config, strategies, alpha_ic=_UNSET,
-             benchmarks=True, record_weights=False, risk_model=None):
+             benchmarks=True, record_weights=False, risk_model=None, weight_rule=None):
     """Same covariance, constraints, execution dates and costs for every strategy.
 
     ``risk_model`` is an optional callable ``(step, t, active, past_returns) -> annualized
     covariance`` (see ``equity.risk``); the default is the Ledoit-Wolf estimate on the
     trailing 52 weeks. Each row also records the optimizer's predicted annual volatility.
+    Optional weight_rule(scores, sectors, config) replaces only learned-signal allocation;
+    the benchmark books and all execution/cost accounting remain unchanged.
     """
     names = list(strategies) + (BENCHMARKS if benchmarks else [])
     previous = {name: np.zeros(len(panel.tickers)) for name in names}
@@ -163,6 +172,8 @@ def backtest(panel, test_ids, predictions, scales, config, strategies, alpha_ic=
                 w_active = equal_weight(sectors, config)
             elif name == "min_variance":
                 w_active = optimize(np.zeros(len(active)), covariance, sectors, scales[step], config)
+            elif weight_rule is not None:
+                w_active = weight_rule(predictions[name][step, active], sectors, config)
             else:
                 w_active = optimize(predictions[name][step, active], covariance, sectors,
                                     scales[step], config, alpha_ic=alpha_ic)

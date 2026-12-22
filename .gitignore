@@ -12,3 +12,5 @@ checkpoints/
 .env
 results_smoke/
 notebooks/smoke_strategy.ipynb
+results_training_windows_smoke/
+results_simple_allocation_smoke/
