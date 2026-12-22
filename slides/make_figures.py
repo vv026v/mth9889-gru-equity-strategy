@@ -35,7 +35,7 @@ sig = pd.read_csv(ROOT / "results_rose/ablation/signal_ablation.csv", index_col=
 perf = pd.read_csv(ROOT / "results_rose/ablation/performance.csv", index_col=0)
 labels = {"full": "Full GRU", "drop_momentum": "- momentum", "drop_reversal": "- reversal",
           "drop_volatility": "- volatility", "drop_technical": "- technical",
-          "drop_factor_betas": "- factor betas", "mse_loss": "MSE loss", "no_refit": "No refit",
+          "drop_factor_betas": "- factor betas", "mse_loss": "MSE loss",
           "permuted_labels": "Shuffled labels\n(null control)"}
 order = list(labels)[::-1]
 se = sig.ensemble_ic_std / np.sqrt(sig.ensemble_ic_dates)
