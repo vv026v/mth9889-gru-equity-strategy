@@ -1,0 +1,140 @@
+% Three exploratory slides, styled like Hongjun's setup/model section.
+% Numerical sources and interpretation boundaries: ADDITIONAL_EXPERIMENTS.md.
+\begingroup
+\renewcommand{\slidepresenter}{Luwei Cai}
+\definecolor{experimentGreen}{HTML}{007959}
+\definecolor{experimentGray}{HTML}{4D6075}
+\definecolor{experimentLine}{HTML}{C7D0D7}
+\tikzset{experiment canvas/.style={remember picture,overlay,shift={(current page.north west)},
+  x=0.47244bp,y=-0.47244bp,every node/.style={inner sep=0pt,outer sep=0pt,anchor=base west}}}
+\newcommand{\experimentText}[5][]{%
+  \node[font={\fontsize{#4bp}{12bp}\selectfont},#1] at (#2,#3) {#5};}
+\newcommand{\experimentBold}[5][]{\experimentText[#1]{#2}{#3}{#4}{\textbf{#5}}}
+
+\begin{frame}{Additional experiments: training history}
+  \begin{tikzpicture}[experiment canvas]
+    \experimentText{60}{142}{10.19}{Can more recent training data strengthen the signal? Keep the portfolio rule fixed.}
+    \experimentText[text=experimentGray]{60}{170}{8.33}{Same 107 weeks and costs. Local 3-year GRU: 0.182 (saved main: 0.205).}
+    \draw[ink,line width=0.71bp] (60,195)--(900,195);
+    \experimentBold{70}{222}{9.03}{Training history}
+    \experimentBold[anchor=base east]{421}{222}{9.03}{ML Sharpe}
+    \experimentBold[anchor=base east]{578}{222}{9.03}{MLP Sharpe}
+    \experimentBold[anchor=base east]{736}{222}{9.03}{GRU Sharpe}
+    \experimentBold[anchor=base east]{892}{222}{9.03}{GRU rank IC}
+    \draw[ink,line width=0.47bp] (60,237)--(900,237);
+    \experimentText{70}{269}{9.49}{3 years (control)}
+    \experimentText[anchor=base east]{421}{269}{9.49}{0.121}
+    \experimentText[anchor=base east]{578}{269}{9.49}{0.197}
+    \experimentText[anchor=base east]{736}{269}{9.49}{0.182}
+    \experimentText[anchor=base east]{892}{269}{9.49}{0.0214}
+    \draw[experimentLine,line width=0.47bp] (60,282)--(900,282);
+    \fill[oiblue!7] (60,284) rectangle (900,326);
+    \experimentBold[text=oiblue]{70}{313}{9.49}{1 year}
+    \experimentText[anchor=base east]{421}{313}{9.49}{0.113}
+    \experimentText[anchor=base east]{578}{313}{9.49}{0.169}
+    \experimentBold[anchor=base east,text=oiblue]{736}{313}{9.49}{0.262}
+    \experimentBold[anchor=base east,text=oiblue]{892}{313}{9.49}{0.0433}
+    \draw[experimentLine,line width=0.47bp] (60,327)--(900,327);
+    \experimentText{70}{358}{9.49}{5 years}
+    \experimentText[anchor=base east]{421}{358}{9.49}{0.236}
+    \experimentText[anchor=base east]{578}{358}{9.49}{0.248}
+    \experimentText[anchor=base east]{736}{358}{9.49}{0.267}
+    \experimentText[anchor=base east]{892}{358}{9.49}{0.0154}
+    \draw[ink,line width=0.47bp] (60,373)--(900,373);
+    \experimentBold[text=oiblue]{60}{407}{10.19}{Higher point estimates, but no confirmed improvement at the 5\% level.}
+    \experimentText{60}{438}{9.03}{1y minus 3y: $\Delta$Sharpe +0.080; 95\% interval [$-0.020$, +0.264].}
+    \experimentText{60}{467}{8.80}{$\Delta$Rank IC +0.0218; 95\% interval [$-0.0005$, +0.0429]; Holm $p=0.103$.}
+    \experimentText[text=experimentGray]{60}{494}{7.18}{8-week paired blocks, 2,000 draws. IC: Holm across 1y/5y vs 3y. Exploratory reuse of the same test.}
+  \end{tikzpicture}
+  \note{\textbf{[Luwei] (1:00)} Thanks, Hao. Given the weak original signal and potentially changing relationships, we first asked whether recent training data could improve predictions. We changed training history while keeping the original portfolio rule fixed. All windows were rerun in one environment, so the three-year control here has Sharpe 0.182, not the saved main value of 0.205. One year raises the GRU's IC from 0.0214 to 0.0433 and Sharpe from 0.182 to 0.262. Are those improvements significant? We paired the same 107 weeks and resampled eight-week blocks, two thousand times. The Sharpe gain is 0.080, but its 95 percent interval runs from minus 0.020 to plus 0.264. The IC gain is 0.0218; its interval also includes zero. The raw two-sided IC p-value is 0.051, rising to 0.103 after correcting the one-year and five-year comparisons against three years. Neither gain is confirmed at five percent. The separate annual mean-return gain is 2.12 percentage points, with an interval from minus 0.71 to plus 5.10 and Holm p of 0.324; this is not a Sharpe p-value or a CAGR difference. ML and MLP's corresponding differences are also uncertain. These checks have not established a stronger or more stable signal. They are consistent with the original weak-signal evidence, but do not prove that weak signals caused the result. The same test period is reused.}
+\end{frame}
+
+\begin{frame}{Additional experiments: portfolio construction}
+  \begin{tikzpicture}[experiment canvas]
+    \experimentText{60}{142}{10.19}{Hold predictions fixed within each row. Change how scores become holdings.}
+    \experimentBold{60}{187}{9.72}{Allocation rule, 2\% stock cap}
+    \experimentBold{630}{187}{9.72}{Looser cap, original rule}
+    \draw[ink,line width=0.71bp] (60,206)--(570,206);
+    \experimentBold{70}{235}{8.80}{Model / history}
+    \experimentBold[anchor=base east]{365}{235}{8.80}{Original}
+    \experimentBold[anchor=base east]{462}{235}{8.80}{Rank}
+    \experimentBold[anchor=base east]{560}{235}{8.80}{Score}
+    \draw[ink,line width=0.47bp] (60,250)--(570,250);
+    \experimentText{70}{279}{9.03}{ML / main 3y}
+    \experimentText[anchor=base east]{365}{279}{9.03}{0.131}
+    \experimentText[anchor=base east]{462}{279}{9.03}{0.412}
+    \experimentText[anchor=base east]{560}{279}{9.03}{0.430}
+    \draw[experimentLine,line width=0.47bp] (60,291)--(570,291);
+    \experimentText{70}{320}{9.03}{MLP / main 3y}
+    \experimentText[anchor=base east]{365}{320}{9.03}{0.176}
+    \experimentText[anchor=base east]{462}{320}{9.03}{0.398}
+    \experimentText[anchor=base east]{560}{320}{9.03}{0.415}
+    \draw[experimentLine,line width=0.47bp] (60,332)--(570,332);
+    \experimentText{70}{361}{9.03}{GRU / main 3y}
+    \experimentText[anchor=base east]{365}{361}{9.03}{0.205}
+    \experimentText[anchor=base east]{462}{361}{9.03}{0.432}
+    \experimentText[anchor=base east]{560}{361}{9.03}{0.431}
+    \draw[experimentLine,line width=0.47bp] (60,373)--(570,373);
+    \fill[oiblue!7] (60,375) rectangle (570,415);
+    \experimentBold[text=oiblue]{70}{402}{9.03}{GRU / 1y}
+    \experimentText[anchor=base east]{365}{402}{9.03}{0.262}
+    \experimentBold[anchor=base east,text=oiblue]{462}{402}{9.03}{0.437}
+    \experimentText[anchor=base east]{560}{402}{9.03}{0.432}
+    \draw[ink,line width=0.47bp] (60,416)--(570,416);
+    \draw[ink,line width=0.71bp] (630,206)--(900,206);
+    \experimentBold{640}{235}{8.80}{Cap}
+    \experimentBold[anchor=base east]{892}{235}{8.80}{GRU Sharpe}
+    \draw[ink,line width=0.47bp] (630,250)--(900,250);
+    \experimentText{640}{279}{9.03}{2\%}
+    \experimentText[anchor=base east]{892}{279}{9.03}{0.205}
+    \experimentText{640}{320}{9.03}{4\%}
+    \experimentText[anchor=base east]{892}{320}{9.03}{0.279}
+    \experimentText{640}{361}{9.03}{5\%}
+    \experimentText[anchor=base east]{892}{361}{9.03}{0.390}
+    \draw[ink,line width=0.47bp] (630,375)--(900,375);
+    \experimentText[text=experimentGray]{630}{402}{7.87}{Same main GRU scores; Ledoit--Wolf.}
+    \experimentBold[text=oiblue]{60}{451}{9.72}{Same predictions, better portfolio returns: allocation matters.}
+    \experimentText[text=experimentGray]{60}{477}{7.41}{All entries are net Sharpe. Rank: weights proportional to rank; Score: positive shifted z-scores.}
+    \experimentText[text=experimentGray]{60}{495}{7.41}{Same 25\% sector cap and 10 bps costs. Rules retain stock caps; simpler allocations omit covariance.}
+  \end{tikzpicture}
+  \note{\textbf{[Luwei] (1:00)} The next experiment separates the quality of a prediction from the portfolio built from it. Hold predictions fixed within each row and change portfolio construction. The original rule uses calibrated alpha, covariance and a weight penalty. Rank weights are proportional to stock ranks, while score weights are proportional to clipped standardized scores shifted above zero; both retain the same caps and trading costs. The first three rows reuse the saved main predictions. Every model's Sharpe rises with these simpler rules, so this is not a benefit unique to the GRU. The last row uses the separately trained one-year GRU and reaches 0.437 with rank weights. For a matched one-year rank comparison, ML is 0.427 and MLP is 0.378. On the right, loosening the stock cap also increases the original GRU's Sharpe, but even five percent remains below equal weight. These are separate experiments: we have not combined one-year training, rank allocation and a five-percent cap. This adds a secondary finding: portfolio construction matters. Because predictions are unchanged within each row, the higher backtest returns do not establish stronger predictive information. Large point-estimate changes also do not prove a reliable future gain or a bug in the optimizer.}
+\end{frame}
+
+\begin{frame}{Additional experiments: no confirmed advantage}
+  \begin{tikzpicture}[experiment canvas]
+    \experimentText{60}{142}{10.19}{Best explored GRU combination: 1-year training with rank-based allocation.}
+    \experimentBold{60}{188}{9.72}{1. A small, uncertain advantage}
+    \experimentBold{570}{188}{9.72}{2. No clear within-sector gain}
+    \draw[ink,line width=0.71bp] (60,208)--(510,208);
+    \experimentBold{70}{235}{8.80}{After costs}
+    \experimentBold[anchor=base east]{344}{235}{8.80}{GRU 1y + rank}
+    \experimentBold[anchor=base east]{500}{235}{8.80}{Equal weight}
+    \draw[ink,line width=0.47bp] (60,249)--(510,249);
+    \experimentText{70}{280}{9.49}{Sharpe}
+    \experimentBold[anchor=base east,text=oiblue]{344}{280}{9.49}{0.437}
+    \experimentText[anchor=base east]{500}{280}{9.49}{0.422}
+    \experimentText{70}{320}{9.49}{CAGR}
+    \experimentText[anchor=base east]{344}{320}{9.49}{10.46\%}
+    \experimentText[anchor=base east]{500}{320}{9.49}{9.93\%}
+    \draw[ink,line width=0.47bp] (60,335)--(510,335);
+    \experimentText{60}{365}{8.80}{Annual mean-return gain: +0.66 pp}
+    \experimentText{60}{391}{8.80}{95\% interval: [$-3.38$, +4.56] pp; Holm $p=1.00$}
+    \draw[ink,line width=0.71bp] (570,208)--(900,208);
+    \experimentBold{580}{235}{8.80}{Portfolio}
+    \experimentBold[anchor=base east]{890}{235}{8.80}{Sharpe}
+    \draw[ink,line width=0.47bp] (570,249)--(900,249);
+    \experimentText{580}{280}{9.03}{GRU 1y + rank}
+    \experimentText[anchor=base east]{890}{280}{9.03}{0.437}
+    \experimentText{580}{311}{8.80}{Same sectors, equal}
+    \experimentText{580}{333}{8.80}{weights within each sector}
+    \experimentBold[anchor=base east,text=experimentGreen]{890}{333}{9.03}{0.442}
+    \draw[ink,line width=0.47bp] (570,348)--(900,348);
+    \experimentText{570}{375}{8.33}{Sector allocation retained; stock tilts removed.}
+    \experimentText{570}{398}{8.33}{Difference from the GRU is not significant.}
+    \experimentBold[text=oiblue]{60}{440}{9.72}{Better portfolio returns still do not establish a stable predictive advantage.}
+    \experimentText[text=experimentGray]{60}{470}{7.41}{Left: 8-week blocks, 2,000 draws; 12 GRU comparisons vs equal weight. Right: a diagnostic control.}
+    \experimentText[text=experimentGray]{60}{491}{7.41}{Same test reused and best configuration selected. Neither uncertainty nor high correlation proves zero skill.}
+  \end{tikzpicture}
+  \note{\textbf{[Luwei] (1:00)} Shorter history did not establish stronger predictions, and different allocation improved returns without changing the signal. We now check whether the best result establishes a reliable incremental advantage. On the left, the best explored GRU has Sharpe 0.437 versus equal weight's 0.422. Its annual mean-return gain is only 0.66 percentage points, with an interval from minus 3.38 to plus 4.56 and Holm p of one. That is uncertainty about the gain, not proof of no effect. On the right, we retain the GRU's sector weights but equal-weight the stocks within each sector. Sharpe is 0.442, versus 0.437 for the original rank portfolio, with no significant difference. This does not establish an incremental benefit from the individual stock tilts, but it retains the model's sector allocation. In supporting diagnostics, the GRU has 75.4 percent weight overlap and 0.993 return correlation with equal weight; high correlation alone cannot rule out alpha and is not our main evidence. These checks add no confirmed incremental stock-selection advantage and are consistent with the weak, noisy signal diagnosis. They do not independently prove that the underlying signal is absent or changing, and high correlation cannot establish that either. Yueqi will now show the original GRU ablations and risk-model experiments.}
+\end{frame}
+\endgroup

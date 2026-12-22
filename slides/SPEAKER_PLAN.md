@@ -1,32 +1,33 @@
 # Speaker plan for four presenters
 
-The 17 main slides total 12:50 of speech, 50 seconds over the 12-minute target before handoffs. The 11 backup slides are for questions. The table uses PDF page numbers
-(the printed footer numbers are 2 lower, because the first two slides are unnumbered).
+The deck now has 23 main PDF pages (including the cover and four section dividers) and 11 backup pages. The three additional-experiment slides add a proposed 3:00, taking the speech budget to 15:50 before handoffs. The original 12-minute target requires cuts or faster delivery; section dividers have no additional script except Hongjun's existing introduction.
+
+Only the cover is unnumbered. Main numbering runs from 1/22 to 22/22; backup numbering runs from B1/11 to B11/11. Main slides show the presenter name at the bottom right, with a small gap above the page number. Backup slides show only the B-prefixed page number, with no presenter name. This table uses PDF page numbers.
 
 | Presenter | Main slides | Printed footer numbers | Budget | Topic |
 |---|---|---|---|---|
-| Luwei Cai | 1, 2 | -- | 1:05 | Opening and the short answer |
-| Hongjun Ding | 3 to 8 | 1 to 6 | 4:00 | Setup, walk-forward test, ML ensemble, MLP and GRU |
-| Hao Li | 9 to 12 | 7 to 10 | 2:40 | Results, costs and benchmarks, performance against equal weight, significance |
-| Yueqi Lin | 13 to 17 | 11 to 15 | 5:05 | Ablations, why memory and nonlinearity did not help, the autoencoder risk model and its results, and the conclusions |
+| Luwei Cai | 1, 2 | Cover, 1/22 | 1:05 | Opening and the short answer |
+| Hongjun Ding | 3 to 8 | 2/22 to 7/22 | 4:00 | Setup, walk-forward test, ML ensemble, MLP and GRU |
+| Hao Li | 9 to 13 | 8/22 to 12/22 | 2:40 | Results, costs and benchmarks, performance against equal weight, significance |
+| Luwei Cai | 14 to 16 | 13/22 to 15/22 | 3:00 | Additional experiments: history, allocation, comparison with equal weight |
+| Yueqi Lin | 17 to 23 | 16/22 to 22/22 | 5:05 | Ablations, diagnostics of the original signals, the autoencoder risk model and its results, and the conclusions |
 
-Order of speakers: Luwei (1-2) -> Hongjun (3-8) -> Hao (9-11) -> Yueqi (12-16).
+Order of speakers: Luwei (1-2) -> Hongjun (3-8) -> Hao (9-13) -> Luwei (14-16) -> Yueqi (17-23).
 
 Handoff lines (last sentence of each block, then "Thanks, ..." from the next speaker):
 - Slide 2, Luwei: "Hongjun will now take you through the setup, the models and how we made the comparison fair."
 - Slide 8, Hongjun: "Did that extra history help after trading costs? Hao, over to you."
-- Slide 12, Hao: "Yueqi will now show what our own ablations and risk model added."
+- Slide 13, Hao: "Luwei will now show what changes when we vary training history and portfolio construction."
+- Slide 16, Luwei: "Yueqi will now show the original GRU ablations and risk-model experiments."
 
 ## Notes
-- Yueqi's block is 5:05, while Luwei has 1:05. To rebalance without changing who presents what, move one of
-  the middle slides: the diagnostics slide (14, 1:00, written by Hongjun) or the risk-model method slide (15, 0:50) would take
-  Yueqi to about 4:00 and bring another speaker to about 3:30 or 2:00.
-- Within Yueqi's block there are two in-speaker transitions: "So why did none of the variants help?" (end of slide 13) and
-  "Now our second deep-learning component, the risk model." (end of slide 14).
-- Each slide's script note starts with `[Name]`; swapping a presenter is a quick edit in `body.tex` or `setup_models.tex` for Hongjun.
+- The additional-experiment block is provisionally assigned to Luwei, bringing Luwei's total to 4:05. Original sections retain their presenters.
+- PDF 22 is a Conclusions divider between the risk-model results and the final conclusions (PDF 23).
+- Additional-experiment sources and interpretation limits are in ADDITIONAL_EXPERIMENTS.md.
+- Each slide's script note starts with `[Name]`; swapping a presenter is a quick edit in `body.tex`, `setup_models.tex` for Hongjun or `additional_experiments.tex` for Luwei.
 
 ## Rehearsal checklist
 - Each presenter reads only their `[Name]` notes in `script.pdf`; each page shows the slide beside the script.
-- Backup slides (18 to 28) are for questions. Suggested owners: Hongjun for the sign-flip, slow-feature and robustness slides;
-  Yueqi for the risk-model, ablation and Sharpe-vs-random slides; Hao for equity curves and seeds/windows; Luwei for the GRU diagram.
-- Time one full run, and cut slide 11 (relative performance) if you are over.
+- Backup slides (PDF pages 24 to 34, numbered B1/11 to B11/11) are for questions. Suggested owners: Hongjun for the sign-flip, slow-feature and robustness slides;
+  Yueqi for the risk-model, ablation and Sharpe-vs-random slides; Hao for equity curves and seeds/windows; Luwei for the GRU diagram and limitations.
+- Time one full run, and cut slide 12 (relative performance) if you are over.

@@ -6,10 +6,7 @@
 \definecolor{modelLine}{HTML}{C7D0D7}
 \definecolor{timeLine}{HTML}{89AAC2}
 \definecolor{unusedWeek}{HTML}{DDE2E5}
-\setbeamertemplate{footline}{%
-  \hbox to \paperwidth{\hspace{0.5cm}\scriptsize\color{muted}%
-    \insertframenumber/\inserttotalframenumber\hfil
-    \textbf{\color{ink}Hongjun Ding}\hspace{0.5cm}}\vskip 5pt}
+\renewcommand{\slidepresenter}{Hongjun Ding}
 
 % Same coordinate system as the 960 by 540 section draft.
 \tikzset{setup canvas/.style={remember picture,overlay,shift={(current page.north west)},
@@ -32,18 +29,9 @@
   \setupBold[text=#3]{755}{223}{15.74}{1 score}
   \setupText{755}{265}{9.49}{Linear output}}
 
-{
-\setbeamertemplate{frametitle}{}
-\begin{frame}{Setup and the three models}
-  \begin{tikzpicture}[setup canvas]
-    \fill[oiblue] (0,0) rectangle (21,540);
-    \setupBold[text=oiblue]{86}{194}{11}{MTH9889}
-    \setupBold{84}{274}{24}{Setup and the three models}
-    \setupText[text=modelGray]{86}{332}{13}{Machine learning ensemble, MLP and GRU}
-  \end{tikzpicture}
-  \note{\textbf{[Hongjun] (0:25)} Thanks, Luwei. I'm Hongjun. Now that you've heard the short answer, I'll explain how the three models fit into the strategy. Hao will compare the results with equal weighting and discuss statistical significance. Yueqi will cover the GRU ablations and the autoencoder risk model.}
-\end{frame}
-}
+\sectiondivider{Setup and the three models}
+  {Machine learning ensemble, MLP and GRU}{Hongjun Ding}
+  {\textbf{[Hongjun] (0:25)} Thanks, Luwei. I'm Hongjun. Now that you've heard the short answer, I'll explain how the three models fit into the strategy. Hao will compare the results with equal weighting and discuss statistical significance. Yueqi will cover the GRU ablations and the autoencoder risk model.}
 
 \begin{frame}{Which stocks will outperform next week?}
   \begin{tikzpicture}[setup canvas]

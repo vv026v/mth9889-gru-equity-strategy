@@ -1,9 +1,10 @@
-% Four presenters, 17 main slides and 11 backup slides. See SPEAKER_PLAN.md.
+% Four presenters, 23 main PDF pages including cover, 11 backups. See SPEAKER_PLAN.md.
 % Each \note{...} is the speaker script for its frame; the (m:ss) tag is the time budget.
 % Numbers: results/, results_rose/ (ablations, risk models) and results_diagnostics/
 % (why the GRU did not help, scripts/diagnose_signal.py). Figures: make_figures.py.
 
 % ---------------------------------------------------------------- 1. title
+\renewcommand{\slidepresenter}{Luwei Cai}
 \begin{frame}[plain,noframenumbering]
   \begin{tikzpicture}[remember picture,overlay]
     \fill[oiblue] (current page.south west) rectangle ([xshift=0.35cm]current page.north west);
@@ -19,21 +20,27 @@
 \end{frame}
 
 % ---------------------------------------------------------------- 2. short answer
-\begin{frame}[plain,noframenumbering]
-  \vspace{0.5cm}
+\begin{frame}[shrink=4]
+  \vspace{0.3cm}
   {\small\bfseries\color{oiblue}THE SHORT ANSWER}\par\vspace{4pt}
-  {\fontsize{23}{27}\selectfont\bfseries\color{ink}No. Reading history did not help,\\and no model beat equal weight.}\par
+  {\fontsize{23}{27}\selectfont\bfseries\color{ink}No reliable portfolio gain\\from deep learning.}\par
   \vspace{0.7cm}
-  \statl{0.42}{Equal-weight Sharpe}{Same 100 stocks, no signal. Ahead of the GRU's 0.21 and every other model.}{oiorange}\hfill
+  \statl{0.42}{Equal-weight Sharpe}{Original GRU: 0.205. Best tuned: 0.437 vs EW 0.422; no significant edge.}{oiorange}\hfill
   \statl{0.020}{GRU rank IC}{A model trained on shuffled labels scores 0.015, so we cannot tell them apart.}{oiblue}\hfill
   \statl{+0.15}{Autoencoder risk gain}{Best likelihood gain over Ledoit--Wolf, but portfolios do not improve.}{oigreen}
-  \note{\textbf{[Luwei] (0:50)} Here is the whole talk on one slide. Equal weighting the same hundred stocks, with no signal at all, has a net Sharpe of 0.42, ahead of the GRU's 0.21 and of every other model; the GRU's edge over the classical ensemble, 0.21 against 0.13, is nowhere near significant. Second, a GRU trained on shuffled labels, which has no skill by construction, scores 0.015 on rank correlation against 0.020 for the real one. Third, our autoencoder covariance forecasts returns better than Ledoit-Wolf, but that did not improve the portfolios. The rest of the talk is why you can trust that. Hongjun will now take you through the setup, the models and how we made the comparison fair.}
+  \note{\textbf{[Luwei] (0:50)} Here is the whole talk on one slide. In the original setup, equal weighting the same hundred stocks beats every learned model: Sharpe 0.422 versus the GRU's 0.205. Tuning training history and allocation improves some backtests. The best explored GRU reaches 0.437, slightly above equal weight, but its incremental return is not statistically significant. Performance varies across configurations, so we have not established a stable advantage. Second, a GRU trained on shuffled labels, which has no skill by construction, scores 0.015 on rank correlation against 0.020 for the real one. Third, our autoencoder covariance forecasts returns better than Ledoit-Wolf, but that did not improve the portfolios. The rest of the talk is why you can trust that. Hongjun will now take you through the setup, the models and how we made the comparison fair.}
 \end{frame}
 
 % Slides 3--8: Hongjun Ding
 \input{setup_models}
 
-% ---------------------------------------------------------------- 9. results table
+% Results divider followed by Hao’s four results slides.
+\renewcommand{\slidepresenter}{Hao Li}
+\sectiondivider{Results and significance}
+  {Performance, equal weighting and uncertainty}{Hao Li}
+  {\textbf{[Hao] (0:00)} Section divider.}
+
+% ---------------------------------------------------------------- 10. results table
 \begin{frame}{The GRU led the learned strategies after costs}
   \centering
   \small
@@ -60,7 +67,7 @@
   \note{\textbf{[Hao] (1:00)} Thanks, Hongjun. The GRU led the four learned strategies on Sharpe at 0.21. Equal weight and minimum variance both beat it.\par CAGR measures compound annual growth. Sharpe measures return above cash per unit of volatility. Sortino uses downside risk instead of total volatility. Maximum drawdown is the worst peak-to-trough loss. Calmar divides CAGR by the size of that loss. Win rate is the fraction of weeks beating cash. Turnover measures how much we trade.\par ElasticNet, Random Forest and XGBoost each contribute one third after we standardize their scores. The blend averages standardized GRU and ML scores fifty-fifty before optimization.\par Equal weight invests one percent per stock. Minimum variance sets forecasts to zero in the same optimizer. The market benchmark tracks US stocks before costs.}
 \end{frame}
 
-% ---------------------------------------------------------------- 10. costs and benchmarks
+% ---------------------------------------------------------------- 11. costs and benchmarks
 \begin{frame}{The GRU led the four models on returns and traded least}
   \centering
   \footnotesize
@@ -89,7 +96,7 @@
   \note{\textbf{[Hao] (0:30)} Weekly turnover adds purchases and sales as a share of portfolio value. Selling five percent and buying five percent gives ten percent turnover. At ten basis points per dollar traded, that costs one basis point.\par The GRU traded least. Lower costs explain most of its lead over the MLP. It also beat traditional ML and the blend before costs.}
 \end{frame}
 
-% ---------------------------------------------------------------- 11. relative to equal weight
+% ---------------------------------------------------------------- 12. relative to equal weight
 \begin{frame}{The GRU fell behind equal weight in 2020}
   \centering
   {\small Equal weight invests 1\% in each of the same 100 stocks.\par}
@@ -121,7 +128,7 @@
   \note{\textbf{[Hao] (0:35)} Both strategies had a Sharpe of 0.65 before 2020. The GRU lost less through March 23, but then gained only 44 percent versus 71 percent for equal weight.\par Recent losers had tended to bounce back. In 2020 they tended to keep lagging, and we retrained only quarterly. But the GRU’s average stock ranking correlation actually rose. Even minimum variance without forecasts gained only 45 percent in the rebound. That points to portfolio construction as well.}
 \end{frame}
 
-% ---------------------------------------------------------------- 12. statistics
+% ---------------------------------------------------------------- 13. statistics
 \begin{frame}{No difference survives the uncertainty of a two-year test}
   \begin{columns}[T]
     \begin{column}{0.66\textwidth}
@@ -134,11 +141,19 @@
       {\scriptsize 95\% paired block bootstrap, Holm-adjusted. A: model vs ML baseline. B: signal vs its own zero-alpha portfolio.}
     \end{column}
   \end{columns}
-  \note{\textbf{[Hao] (0:35)} Each dot shows an annualized mean return difference. We resampled matching eight-week blocks to preserve common shocks and adjusted the p-values for multiple tests.\par The GRU beat traditional ML by 1.7 percentage points, but the interval spans roughly minus three to plus seven. All three signals trailed minimum variance. Every 95 percent confidence interval crosses zero, so the differences remain inconclusive. Yueqi will take us through the ablations and risk model.}
+  \note{\textbf{[Hao] (0:35)} Each dot shows an annualized mean return difference. We resampled matching eight-week blocks to preserve common shocks and adjusted the p-values for multiple tests.\par The GRU beat traditional ML by 1.7 percentage points, but the interval spans roughly minus three to plus seven. All three signals trailed minimum variance. Every 95 percent confidence interval crosses zero, so the differences remain inconclusive. Luwei will now show what changes when we vary training history and portfolio construction.}
 \end{frame}
 
-% ---------------------------------------------------------------- 13. our ablations
-\begin{frame}{Ablations: indistinguishable from a shuffled-label control}
+% Our additional experiments; the member-authored block below is restored verbatim.
+\input{additional_experiments}
+
+\renewcommand{\slidepresenter}{Yueqi Lin}
+\sectiondivider{Ablations and the risk model}
+  {Signal diagnostics and autoencoder covariance}{Yueqi Lin}
+  {\textbf{[Yueqi] (0:00)} Section divider.}
+
+% ---------------------------------------------------------------- 18. our ablations
+\begin{frame}[shrink=15]{Ablations: indistinguishable from a shuffled-label control}
   \centering
   \includegraphics[width=0.58\textwidth]{figures/ablation.png}
   \vspace{2pt}
@@ -152,8 +167,8 @@
   \note{\textbf{[Yueqi] (1:00)} Thanks, Hao. This is our ablation study: we change one thing at a time, with five seeds each, and measure how well each variant ranks stocks, using the weekly rank correlation with next week's returns. Blue is the full GRU, grey are variants that drop a feature group or use squared error, and orange is the control: a model trained on shuffled labels, which has no skill by construction. The whiskers are ninety-five percent intervals, and none of them excludes zero. The control scores 0.015 against 0.020 for the real model, so we cannot tell our model from one that learned nothing. The intervals are about plus or minus 0.04, wider than any gap between bars, so we should not read the ordering. We also checked Sharpe ratios against twenty random-score portfolios; that is in the backup. So why did none of the variants help?}
 \end{frame}
 
-% ---------------------------------------------------------------- 14. why (diagnostics)
-\begin{frame}{Why memory and nonlinearity had nothing to add}
+% ---------------------------------------------------------------- 19. why (diagnostics)
+\begin{frame}[shrink=5]{Why memory and nonlinearity had nothing to add}
   \begin{columns}[T]
     \begin{column}{0.49\textwidth}
       \begin{cardh}{1 \ Tiny signal, noisy target}
@@ -180,8 +195,8 @@
   \note{\textbf{[Yueqi] (1:00)} So why did neither memory nor nonlinearity help? We measured four reasons. First, the signal is tiny: the best model's rank correlation is 0.034, about a tenth of a percent of next week's variance, and in the three years each model trains on, only one of the twenty-one features is significant on its own. A flexible model has little to amplify and mostly fits noise. Second, the history the GRU reads is already in its inputs: momentum, volatility and betas are trailing windows whose ranking barely changes from one week to the next, so twelve weeks of them mostly repeat, and four-, twelve- and twenty-six-week windows perform alike. Third, five of the six strongest relationships changed sign in 2020, so fitting the past more closely did not help. Fourth, the portfolios share about eighty percent of their holdings; at the GRU's edge over the ensemble it would take about seventeen years of data to be significant. Now our second deep-learning component, the risk model.}
 \end{frame}
 
-% ---------------------------------------------------------------- 15. autoencoder method
-\begin{frame}{Risk model: a conditional autoencoder factor covariance}
+% ---------------------------------------------------------------- 20. autoencoder method
+\begin{frame}[shrink=3]{Risk model: a conditional autoencoder factor covariance}
   \centering
   \begin{tikzpicture}[node distance=0.4cm]
     \node[box, text width=2.3cm] (z) {Stock characteristics\\$z_{i,t}$ (21 + const)};
@@ -215,7 +230,7 @@
   \note{\textbf{[Yueqi] (0:50)} For risk, we replaced Ledoit-Wolf with a conditional autoencoder factor model, following Gu, Kelly and Xiu. A small network maps each stock's characteristics, plus a constant, to its exposures to a few factors, with weights shared across stocks. The factors come from a linear layer on managed portfolios. The covariance is the standard factor form: exposures times factor covariance times exposures transposed, plus diagonal residual variance. We compare it with the sample covariance, Ledoit-Wolf and a PCA factor model.}
 \end{frame}
 
-% ---------------------------------------------------------------- 16. autoencoder results
+% ---------------------------------------------------------------- 21. autoencoder results
 \begin{frame}{Better risk forecasts, but portfolios barely notice}
   \begin{columns}[T]
     \begin{column}{0.49\textwidth}
@@ -238,8 +253,12 @@
   \note{\textbf{[Yueqi] (1:15)} On forecasting accuracy the autoencoder helps. Measured by the likelihood of each week's realized returns under each model's covariance, all four autoencoder variants beat Ledoit-Wolf by between twelve and fifteen hundredths of a unit per name, with t-statistics between four and a half and six and a half, and they are better calibrated. The best is the linear model with five factors, though its edge over PCA is only borderline, a t-statistic of two. But the right-hand chart shows the portfolios barely move: the lines are flat, no risk model is significantly different from Ledoit-Wolf, and even a singular sample covariance performs the same. The reason is the constraints: a two percent cap on a hundred stocks forces about fifty holdings whatever the covariance, so the risk model has little room to act. The autoencoder also changes weekly, which more than doubles turnover and costs money.}
 \end{frame}
 
-% ---------------------------------------------------------------- 17. takeaways
-\begin{frame}{What this project shows}
+\sectiondivider{Conclusions}
+  {Alpha signals, risk forecasts and portfolio outcomes}{Yueqi Lin}
+  {\textbf{[Yueqi] (0:00)} Section divider.}
+
+% ---------------------------------------------------------------- 23. takeaways
+\begin{frame}[shrink=3]{What this project shows}
   \begin{columns}[T]
     \begin{column}{0.49\textwidth}
       \begin{cardh}{1 \ Memory added nothing}
@@ -251,7 +270,7 @@
     \end{column}
     \begin{column}{0.49\textwidth}
       \begin{cardh}[oired]{2 \ Benchmarks change the story}
-        Equal weight beats every model, so beating ML alone is not progress.
+        Original models trail equal weight; tuning yields no confirmed stable edge.
       \end{cardh}
       \begin{cardh}[oired]{4 \ Valid beats flattering}
         We fixed the alpha scale in advance, not after seeing results.
@@ -259,15 +278,18 @@
     \end{column}
   \end{columns}
   \begin{card}[oigreen]{Takeaway}\footnotesize
-    In a noisy test, a null control and a luck distribution turn ``the Sharpe went up'' into an answer.
+    In a noisy test, higher Sharpe needs validation against null controls and benchmarks. Tuning improves some backtests, but a reliable edge over equal weight remains unproven.
   \end{card}
   \vfill
   {\tiny \textbf{Limits:} 107 weeks, survivor universe, design refined on this test period. \textbf{Next:} longer point-in-time sample, looser cap. Built on the course baseline (O.~Missaoui); AI assistance was used, see the course disclosure policy. Code: \texttt{mth9889-gru-equity-strategy}.}
-  \note{\textbf{[Yueqi] (1:00)} To conclude. First, memory added nothing measurable: the GRU is indistinguishable from a model trained on shuffled labels and sits inside the range of random portfolios. Second, benchmarks change the story: equal weight beats every model, and without that yardstick the GRU's edge over the classical ensemble would look like progress. Third, the autoencoder forecasts risk better but not under tight caps. Fourth, valid beats flattering: we fixed the alpha scale in advance, and choosing a scaling because it flatters the test would be data snooping. The lesson is that a null control and a luck distribution turn a higher Sharpe ratio into a defensible answer. Limits: a short sample with one crash, a survivor universe, and a design refined on this same test period; next, a longer point-in-time test and looser caps. Thank you; we are happy to take questions.}
+  \note{\textbf{[Yueqi] (1:00)} To conclude. First, memory added nothing measurable: the GRU is indistinguishable from a model trained on shuffled labels and sits inside the range of random portfolios. Second, benchmarks change the story: the original models trail equal weight. Tuning can improve backtest performance, and the best explored GRU slightly exceeds equal weight, with Sharpe 0.437 versus 0.422. However, its incremental return is not statistically significant, and results depend on the training and allocation choices. The configuration sensitivity and the uncertainty about the return gain are separate observations; neither establishes a stable advantage. Third, the autoencoder forecasts risk better but not under tight caps. Fourth, valid beats flattering: we fixed the alpha scale in advance, and choosing a scaling because it flatters the test would be data snooping. The lesson is that a null control and a luck distribution turn a higher Sharpe ratio into a defensible answer. Limits: a short sample with one crash, a survivor universe, and a design refined on this same test period; next, a longer point-in-time test and looser caps. Thank you; we are happy to take questions.}
 \end{frame}
 
 % ================================================================ backup
 \appendix
+\setbeamertemplate{footline}{%
+  \hbox to\paperwidth{\hfil\scriptsize\color{muted}\projectframenumber
+    \hspace{0.5cm}}\vskip5pt}
 
 \begin{frame}{Backup: equity curves, net of costs}
   \centering
@@ -320,7 +342,7 @@
 \end{frame}
 
 \begin{frame}{Backup: changing universe, alpha scale or costs does not change the answer}
-  \small
+  \small\setlength{\tabcolsep}{2pt}\renewcommand{\arraystretch}{1.08}
   \begin{columns}[T]
     \begin{column}{0.325\textwidth}
       \begin{cardt}[oiblue]{4.9cm}{DOLLAR-VOLUME UNIVERSE}
@@ -330,7 +352,7 @@
     \end{column}
     \begin{column}{0.325\textwidth}
       \begin{cardt}[oiblue]{4.9cm}{ALPHA SCALING (GRU)}
-        \begin{tabular}{@{}lrr@{}} \toprule Scale & Sharpe & MV overlap \\ \midrule IC 0.02 & 0.26 & 83\% \\ IC 0.05 & 0.21 & 73\% \\ IC 0.10 & 0.23 & 66\% \\ Uncalibrated & 0.37 & 55\% \\ \bottomrule \end{tabular}\\[3pt]
+        \resizebox{\linewidth}{!}{\begin{tabular}{@{}lrr@{}} \toprule Scale & Sharpe & MV overlap \\ \midrule IC 0.02 & 0.26 & 83\% \\ IC 0.05 & 0.21 & 73\% \\ IC 0.10 & 0.23 & 66\% \\ Uncalibrated & 0.37 & 55\% \\ \bottomrule \end{tabular}}\\[3pt]
         IC 0.05 fixed in advance; the rest is sensitivity. Equal weight: 0.42.
       \end{cardt}
     \end{column}
@@ -461,7 +483,7 @@
   \note{Backup. Each dot is a feature's mean weekly rank correlation with next week's residual return, with a ninety-five percent interval. Blue is the history the models learn from; grey and orange are the test. In 2020 short-term reversal stopped working and recent winners kept winning. Each test value is noisy on its own, but five of six flipped together, and the portfolios split the same way: level with equal weight before 2020, negative Sharpe for every learned signal in 2020.}
 \end{frame}
 
-\begin{frame}{Backup: slow features, and a test with little power}
+\begin{frame}[shrink=3]{Backup: slow features, and a test with little power}
   \begin{columns}[T]
     \begin{column}{0.56\textwidth}
       \resizebox{\linewidth}{!}{%
