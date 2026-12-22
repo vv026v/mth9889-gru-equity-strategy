@@ -24,12 +24,12 @@
 \begin{frame}[shrink=4]
   \vspace{0.3cm}
   {\small\bfseries\color{oiblue}THE SHORT ANSWER}\par\vspace{4pt}
-  {\fontsize{23}{27}\selectfont\bfseries\color{ink}Results depend on the setup.\\No robust DL advantage established.}\par
+  {\fontsize{23}{27}\selectfont\bfseries\color{ink}Weak signals, noisy predictions.\\No robust DL advantage established.}\par
   \vspace{0.7cm}
-  \statl{0.43}{Allocation sensitivity}{Same main GRU scores: Sharpe 0.21 with the original rule, 0.43 with rank weights.}{oiorange}\hfill
-  \statl{0.015}{Best Sharpe gap}{GRU 0.437 vs equal weight 0.422. No significant mean-return gain.}{oiblue}\hfill
-  \statl{+0.15}{Autoencoder risk gain}{Best likelihood gain over Ledoit--Wolf, without a confirmed portfolio gain.}{oigreen}
-  \note{\textbf{[Luwei] (0:50)} Our central finding is that results are sensitive to modeling and portfolio choices, while a robust deep-learning advantage remains unproven. With the same main GRU scores, changing the allocation rule moves Sharpe from 0.21 to about 0.43. Other choices, including the stock universe, can change which model leads. Yet the best explored GRU combination exceeds equal weight by only 0.015 in Sharpe, and its mean-return gain is not statistically confirmed. The autoencoder improves covariance forecasting likelihood without a confirmed portfolio gain. Sensitivity to choices is something we observe directly; uncertainty about gains is a separate result. Neither means deep learning can never work. Hongjun will now take you through the setup, the models and how we made the comparison fair.}
+  \statl{0.019}{Weak average signal}{Original GRU mean rank IC across 107 test weeks.}{oiorange}\hfill
+  \statl{0.195}{Noisy weekly IC}{Weekly GRU rank IC standard deviation, versus a mean of 0.019.}{oiblue}\hfill
+  \statl{5/6}{Changing relations}{5 of 6 selected features flip sign in 2020. Estimates remain noisy.}{oigreen}
+  \note{\textbf{[Luwei] (0:50)} Our main finding is that the observed predictive signal is weak and noisy, with signs that some relationships change across periods. The original GRU's mean weekly rank IC is 0.019, compared with a weekly standard deviation of 0.195. Five of six selected historically strong features have the opposite average IC sign in 2020, although these short-period estimates are individually noisy; this does not establish a sharp break in the model's IC. Our additional experiments ask whether shorter training history or different allocation can improve the outcome. Some backtest numbers improve, but a robust predictive or portfolio advantage remains unconfirmed. The autoencoder improves covariance forecasting likelihood without a confirmed portfolio gain. Hongjun will now take you through the setup, the models and how we made the comparison fair.}
 \end{frame}
 
 % Slides 3--8: Hongjun Ding
@@ -115,31 +115,31 @@
 \end{frame}
 
 % ---------------------------------------------------------------- 18. why (diagnostics)
-\begin{frame}[shrink=5]{Diagnostics of the original signal models}
+\begin{frame}[shrink=5]{Signal diagnostics: weak, noisy and changing}
   \begin{columns}[T]
     \begin{column}{0.49\textwidth}
       \begin{cardh}{1 \ Tiny signal, noisy target}
-        Original models: best rank IC 0.034. In the initial training window, 1 of 21 features has $|t|>2$.
+        Original GRU: mean IC 0.019, weekly SD 0.195. Best ensemble IC: 0.034.
       \end{cardh}
       \begin{cardh}{2 \ History already in the features}
         Inputs are trailing windows (lag-1 corr.\ 0.95); 4--26 week windows tie.
       \end{cardh}
     \end{column}
     \begin{column}{0.49\textwidth}
-      \begin{cardh}[oired]{3 \ Relationships flipped in 2020}
-        5 of the top 6 features changed sign. Original learned books: 2020 Sharpe $<0$.
+      \begin{cardh}[oired]{3 \ Signs of changing relationships}
+        5 of 6 selected features flip IC sign in 2020; individual estimates are noisy.
       \end{cardh}
-      \begin{cardh}[oired]{4 \ The test cannot see it}
-        Books share ${\sim}80\%$ of holdings. GRU vs ML $t\approx0.7$: 17 years to $t=2$.
+      \begin{cardh}[oired]{4 \ Limited power in 107 weeks}
+        GRU vs ML mean-return edge: $t\approx0.7$. Small advantages remain hard to resolve.
       \end{cardh}
     \end{column}
   \end{columns}
   \begin{card}[oigreen]{So}\footnotesize
-    Weak signals, repeated inputs and a short test may explain the original results; they do not prove sequences have no value.
+    Weak average signals, noisy weekly IC and changing feature relationships are the main findings. Extra history has not shown a reliable gain.
   \end{card}
   \vfill
   {\tiny Computed from the data and saved results, no retraining: \texttt{scripts/diagnose\_signal.py}, \texttt{results\_diagnostics/REPORT.md}.}
-  \note{\textbf{[Yueqi] (1:00)} These diagnostics refer to the original three-year models, not the additional configurations. They suggest possible explanations, rather than proving why a model failed. First, the best original mean rank correlation is only 0.034; this is not an estimate of return variance explained. In the initial three-year training window, only one of the twenty-one features has an individual absolute t-statistic above two. A flexible model has little to amplify and mostly fits noise. Second, the history the GRU reads is already in its inputs: momentum, volatility and betas are trailing windows whose ranking barely changes from one week to the next, so twelve weeks of them mostly repeat, and four-, twelve- and twenty-six-week windows perform alike. Third, five of the six strongest relationships changed sign in 2020, so fitting the past more closely did not help. Fourth, the portfolios share about eighty percent of their holdings; at the GRU's edge over the ensemble it would take about seventeen years of data to be significant. Now our second deep-learning component, the risk model.}
+  \note{\textbf{[Yueqi] (1:00)} These are Hongjun's diagnostics of the original three-year models. First, the GRU's mean rank IC is only 0.019, against a weekly standard deviation of 0.195. The best original ensemble IC is 0.034. The signal is weak relative to week-to-week noise; rank IC squared is not return variance explained. Second, the inputs already summarize history: their median week-to-week rank correlation is about 0.95, and the four-, twelve- and twenty-six-week sequence comparisons do not show a clear advantage. Third, five of six selected historically strong features reverse their average IC signs in 2020. The individual short-period estimates are noisy, so this suggests changing relationships rather than proving a regime break or its cause. Fourth, 107 weeks gives limited power to distinguish small gains. The additional experiments are consistent with this picture: shortening the training history does not establish an IC improvement, while changing allocation can improve portfolio results without changing the predictions. These checks do not prove that weak signals caused every observed outcome. Now our second deep-learning component, the risk model.}
 \end{frame}
 
 % ---------------------------------------------------------------- 19. autoencoder method
@@ -202,35 +202,35 @@
 
 % ---------------------------------------------------------------- 21. conclusions divider
 \sectiondivider{Conclusions}
-  {Sensitive results, an unproven model advantage}{Yueqi Lin}
+  {Weak signals, noisy forecasts and uncertain gains}{Yueqi Lin}
   {\textbf{[Yueqi] (0:00)} Section divider. Continue to the final conclusions.}
 
 % ---------------------------------------------------------------- 22. takeaways
 \begin{frame}[shrink=3]{What this project shows}
   \begin{columns}[T]
     \begin{column}{0.49\textwidth}
-      \begin{cardh}{1 \ Results depend on choices}
-        Training, allocation and caps change results; the GRU/ML ranking can reverse.
+      \begin{cardh}{1 \ Weak signals, noisy predictions}
+        Original GRU: mean rank IC 0.019, weekly SD 0.195. Signal is small relative to noise.
       \end{cardh}
-      \begin{cardh}{3 \ Risk fit is not portfolio value}
+      \begin{cardh}{3 \ Better risk forecasts}
         The autoencoder improves likelihood, without a confirmed portfolio gain.
       \end{cardh}
     \end{column}
     \begin{column}{0.49\textwidth}
-      \begin{cardh}[oired]{2 \ Model advantage is unproven}
-        Best explored Sharpe: 0.437 vs equal weight 0.422. The gain remains uncertain.
+      \begin{cardh}[oired]{2 \ Predictive relations can change}
+        5 of 6 selected features flip sign in 2020; short-period estimates remain uncertain.
       \end{cardh}
-      \begin{cardh}[oired]{4 \ Test the choices on new data}
-        Freeze the settings before a longer, point-in-time evaluation.
+      \begin{cardh}[oired]{4 \ Allocation matters too}
+        Allocation improves returns; the extra gain over equal weight remains uncertain.
       \end{cardh}
     \end{column}
   \end{columns}
   \begin{card}[oigreen]{Takeaway}\footnotesize
-    Performance is sensitive to modeling and portfolio choices; a robust deep learning advantage remains unproven.
+    Observed signals are weak and noisy, with signs of changing relationships; a robust deep learning advantage remains unproven.
   \end{card}
   \vfill
   {\tiny \textbf{Limits:} 107 weeks, survivor universe, design refined on this test period. \textbf{Next:} longer point-in-time sample, fresh validation. Built on the course baseline (O.~Missaoui); AI assistance was used, see the course disclosure policy. Code: \texttt{mth9889-gru-equity-strategy}.}
-  \note{\textbf{[Yueqi] (1:00)} Our central conclusion is about sensitivity and robustness. Training history, allocation rules and position limits change the reported performance; changing the universe can reverse the GRU's lead over classical ML. That is direct evidence that conclusions depend on the setup. Separately, neither the one-year improvement nor the best explored combination's lead over equal weight is statistically confirmed. High correlation with equal weight is not proof that the model has no skill, and a nonsignificant difference does not prove instability. The autoencoder likewise improves forecasting likelihood without an established portfolio gain. Taken together, these experiments do not establish a robust, repeatable deep-learning advantage. They also do not prove deep learning is universally ineffective. The next step is to fix the modeling and portfolio choices before evaluation on a longer, fresh point-in-time sample. Thank you; we are happy to take questions.}
+  \note{\textbf{[Yueqi] (1:00)} Our core conclusion is that the observed predictive signals are weak and noisy, with some evidence of changing relationships over time. The original GRU's average IC is small relative to its weekly variation, and selected feature relationships change sign across periods. This helps explain why extracting a stable advantage is difficult, but it is not a causal proof that deep learning cannot work. The additional experiments address that main question: one-year training increases point estimates without a confirmed IC or Sharpe gain. Changing portfolio construction improves realized backtest performance even with identical predictions, so those improvements cannot be credited to stronger predictive signals. The best explored strategy still has no confirmed return advantage over equal weight. The autoencoder improves covariance forecasting likelihood, but not portfolio outcomes reliably. Allocation sensitivity is a useful secondary finding; the primary story is weak, noisy predictive information and an unproven stable advantage. We need a longer, fresh point-in-time evaluation with the settings fixed in advance. Thank you; we are happy to take questions.}
 \end{frame}
 
 % ================================================================ backup
