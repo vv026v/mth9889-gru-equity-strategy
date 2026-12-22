@@ -1,0 +1,11 @@
+comparison,annual_mean_difference,tracking_error,information_ratio,t_stat_now,years_for_t2_if_edge_is_real,weekly_ic_difference_sd,weeks_for_t2
+gru_12w_ens vs ml_ensemble,0.0166,0.0343,0.4850,0.6957,17.0080,,
+mlp_ens vs ml_ensemble,0.0103,0.0297,0.3484,0.4998,32.9528,,
+"IC gain of 0.01, drop_momentum vs full GRU",,,,,33.5330,0.2088,1743.7164
+"IC gain of 0.01, drop_reversal vs full GRU",,,,,7.2142,0.0968,375.1402
+"IC gain of 0.01, drop_volatility vs full GRU",,,,,15.6927,0.1428,816.0223
+"IC gain of 0.01, drop_technical vs full GRU",,,,,8.1445,0.1029,423.5148
+"IC gain of 0.01, drop_factor_betas vs full GRU",,,,,33.6731,0.2092,1751.0002
+"IC gain of 0.01, mse_loss vs full GRU",,,,,6.8463,0.0943,356.0082
+"IC gain of 0.01, no_refit vs full GRU",,,,,2.7765,0.0601,144.3757
+"IC gain of 0.01, permuted_labels vs full GRU",,,,,27.9981,0.1908,1455.8987
