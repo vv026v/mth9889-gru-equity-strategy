@@ -12,6 +12,8 @@ class Config:
     test_start: str = "2018-11-01"
     test_end: str = "2020-11-20"
     train_weeks: int = 156
+    # Optional exponential weighting of training dates; validation stays uniform.
+    time_half_life_weeks: Optional[float] = None
     validation_weeks: int = 26
     ff_window: int = 52
     sequence_lengths: tuple = (4, 12, 26)

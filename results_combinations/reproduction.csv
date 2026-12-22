@@ -1,0 +1,13 @@
+setting,model,max_abs_return_difference
+1y_uniform,ml_ensemble,3.923250613269147e-14
+1y_uniform,mlp_ens,3.542999227335031e-14
+1y_uniform,gru_12w_ens,1.6390534762766862e-13
+3y_uniform,ml_ensemble,4.301420331032091e-14
+3y_uniform,mlp_ens,1.191408083300871e-13
+3y_uniform,gru_12w_ens,4.1369685455094896e-14
+5y_uniform,ml_ensemble,7.034997584476343e-14
+5y_uniform,mlp_ens,2.441102875394563e-14
+5y_uniform,gru_12w_ens,7.229980503176137e-14
+3y_half26w,ml_ensemble,4.250766405533568e-14
+3y_half26w,mlp_ens,6.841055499862136e-14
+3y_half26w,gru_12w_ens,6.698808174832038e-14
