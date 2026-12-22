@@ -20,16 +20,34 @@
 \end{frame}
 
 % ---------------------------------------------------------------- 2. short answer
+\begingroup
+% Local card typography for this overview only; the rest of the deck is unchanged.
+\newcommand{\shortAnswerCard}[5]{%
+  \begin{tcolorbox}[enhanced,colback=white,colframe=ink!14,boxrule=0.4pt,arc=5pt,
+    width=0.315\textwidth,height=4.8cm,valign=top,halign=flush left,
+    borderline north={3pt}{0pt}{#5},left=7pt,right=7pt,top=7pt,bottom=5pt,nobeforeafter]
+    \vbox to 14pt{{\fontsize{8.3}{10}\selectfont\bfseries\color{muted}#1\par}\vfil}
+    {\fontsize{14.5}{17}\selectfont\bfseries\color{#5}\mbox{#2}}\par\vspace{3pt}
+    \vbox to 23pt{{\fontsize{8.2}{10}\selectfont\bfseries\color{ink}#3\par}\vfil}
+    {\fontsize{8}{9.5}\selectfont\color{ink!85}\raggedright #4\par}
+  \end{tcolorbox}}
 \begin{frame}[shrink=4]
-  \vspace{0.3cm}
+  \vspace{0.15cm}
   {\small\bfseries\color{oiblue}THE SHORT ANSWER}\par\vspace{4pt}
-  {\fontsize{23}{27}\selectfont\bfseries\color{ink}No reliable portfolio gain\\from deep learning.}\par
-  \vspace{0.7cm}
-  \statl{0.42}{Equal-weight Sharpe}{Original GRU: 0.205. Best tuned: 0.437 vs EW 0.422; no significant edge.}{oiorange}\hfill
-  \statl{0.020}{GRU rank IC}{A model trained on shuffled labels scores 0.015, so we cannot tell them apart.}{oiblue}\hfill
-  \statl{+0.15}{Autoencoder risk gain}{Best likelihood gain over Ledoit--Wolf, but portfolios do not improve.}{oigreen}
-  \note{\textbf{[Luwei] (0:50)} Here is the whole talk on one slide. In the original setup, equal weighting the same hundred stocks beats every learned model: Sharpe 0.422 versus the GRU's 0.205. Tuning training history and allocation improves some backtests. The best explored GRU reaches 0.437, slightly above equal weight, but its incremental return is not statistically significant. Performance varies across configurations, so we have not established a stable advantage. Second, a GRU trained on shuffled labels, which has no skill by construction, scores 0.015 on rank correlation against 0.020 for the real one. Third, our autoencoder covariance forecasts returns better than Ledoit-Wolf, but that did not improve the portfolios. The rest of the talk is why you can trust that. Hongjun will now take you through the setup, the models and how we made the comparison fair.}
+  {\fontsize{17}{21}\selectfont\bfseries\color{ink}Deep learning shows some benefits,\\but no reliable improvement\\in portfolio performance.}\par
+  \vspace{0.35cm}
+  \shortAnswerCard{01 — Alpha Prediction}{0.205 vs. 0.131}
+    {GRU vs. ML baseline Sharpe}
+    {The GRU outperforms the traditional ML baseline, but the return difference is not statistically significant.}{oiorange}\hfill
+  \shortAnswerCard{02 — Portfolio Construction}{0.437 vs. 0.422}
+    {Best GRU vs. equal-weight Sharpe}
+    {Alternative allocation methods improve performance, but no statistically significant advantage over equal weighting is established.}{oigreen}\hfill
+  \shortAnswerCard{03 — Risk Estimation}{+0.15}
+    {Autoencoder log-likelihood gain}
+    {Better covariance forecasts do not translate into better portfolio performance.}{oiblue}
+  \note{\textbf{[Luwei] (0:50)} Deep learning shows some benefits, but no reliable improvement in portfolio performance. First, alpha prediction: the GRU has Sharpe 0.205 versus 0.131 for the traditional ML baseline, but the return difference is not statistically significant. Second, portfolio construction: alternative allocation methods improve performance. The best explored GRU reaches Sharpe 0.437 versus equal weight's 0.422, but no statistically significant advantage over equal weighting is established. Third, risk estimation: the autoencoder improves log-likelihood by up to 0.15, but better covariance forecasts do not translate into better portfolio performance. Hongjun will now take you through the setup, the models and how we made the comparison fair.}
 \end{frame}
+\endgroup
 
 % Slides 3--8: Hongjun Ding
 \input{setup_models}
