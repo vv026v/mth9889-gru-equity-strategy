@@ -1,0 +1,6 @@
+strategy,dates,max_abs_weekly_return_difference
+ml_ensemble,107,0.005612843479794155
+mlp_ens,107,0.0023731935980264747
+gru_12w_ens,107,0.0032776585764767996
+equal_weight,107,9.80118763926896e-17
+min_variance,107,6.596112545054211e-14

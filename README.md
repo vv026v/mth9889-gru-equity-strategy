@@ -84,6 +84,26 @@ with torch. The project solves with Clarabel, so `pip uninstall osqp` fixes it.
 On GitHub, **Actions → Run equity research → Run workflow** reruns everything on a Linux runner,
 verifies it, and commits the results to the branch you ran it from.
 
+## Additional sensitivity studies (branch `vv_tmp`)
+
+These exploratory experiments preserve the original results and presentation:
+
+- [Combined Chinese findings and presentation guidance](docs/SENSITIVITY_FINDINGS_ZH.md).
+
+- **Training-history caps:** 52 / 156 / 260 matured weeks, with the same 26-week
+  validation block, 12-week GRU input, seeds, alpha calibration and portfolio rule.
+  [Chinese report](results_training_windows/REPORT_ZH.md).
+- **Simple allocations:** rank-proportional and shifted-score-proportional weights
+  compared with mean-variance on the same saved main signals, caps and costs.
+  [Chinese report](results_simple_allocation/REPORT_ZH.md).
+- [Design and caveats](docs/WINDOW_ALLOCATION_STUDY_PLAN.md).
+
+Run `python scripts/run_sensitivity_study.py --part histories` or `--part allocations`.
+The 5-year variant starts with 251 eligible weeks at the first refit, then 260;
+the 1-year variant has 25 initial training weeks plus 26 validation weeks and a
+purge gap, before refitting on all 52 matured weeks. These are not unseen-test
+confirmatory results.
+
 ## Rose extension (branch `Rose`)
 
 GRU ablations (feature groups, loss, refit, permuted-label control, random-score null) and a
