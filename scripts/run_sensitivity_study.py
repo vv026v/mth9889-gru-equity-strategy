@@ -11,6 +11,7 @@ import platform
 import sys
 import time
 import subprocess
+from threadpoolctl import threadpool_limits
 import numpy as np
 import pandas as pd
 import matplotlib
@@ -41,6 +42,7 @@ def environment(config):
     return {"base_commit": BASE, "study_commit": subprocess.check_output(
         ["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),
         "platform": platform.platform(), "python": platform.python_version(),
+        "blas_openmp_thread_limit": 2,
         "packages": {p: importlib.metadata.version(p) for p in
                      ["numpy", "pandas", "scipy", "torch", "scikit-learn", "xgboost", "cvxpy", "pyarrow"]},
         "config": config.to_dict(), "exploratory_known_test_period": True}
@@ -383,4 +385,7 @@ def main():
     print(f"Completed {args.part} in {time.perf_counter()-started:.1f}s",flush=True)
 
 
-if __name__=="__main__":main()
+if __name__=="__main__":
+    # Avoid BLAS oversubscription when the two independent studies run together.
+    with threadpool_limits(limits=2):
+        main()
