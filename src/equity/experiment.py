@@ -82,7 +82,7 @@ def train_and_predict(panel, config, test_ids, output, checkpoints,
             xs = {k: panel.x[dates_[k]][masks_[k]] for k in dates_}
             classical, info = fit_classical(xs["train"], ys["train"], gs["train"],
                                             xs["val"], ys["val"], gs["val"], config,
-                                            x_all=xs["all"], y_all=ys["all"])
+                                            x_all=xs["all"], y_all=ys["all"], g_all=gs["all"])
             logs.append({"refit_date": str(signal.date()), "model": "ml_ensemble", **info})
             final_dates = available if config.refit_on_validation else train_dates
             residual = panel.residual[final_dates].copy()
