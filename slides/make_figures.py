@@ -34,16 +34,16 @@ plt.close(fig)
 sig = pd.read_csv(ROOT / "results_rose/ablation/signal_ablation.csv", index_col=0)
 perf = pd.read_csv(ROOT / "results_rose/ablation/performance.csv", index_col=0)
 # The no-refit variant was run but is left out of the slides (see results_rose/REPORT.md).
-labels = {"full": "Full GRU", "drop_momentum": "- momentum", "drop_reversal": "- reversal",
-          "drop_volatility": "- volatility", "drop_technical": "- technical",
-          "drop_factor_betas": "- factor betas", "mse_loss": "MSE loss",
+labels = {"full": "Full GRU", "drop_momentum": "drop momentum", "drop_reversal": "drop reversal",
+          "drop_volatility": "drop volatility", "drop_technical": "drop technical",
+          "drop_factor_betas": "drop factor betas", "mse_loss": "MSE loss",
           "permuted_labels": "Shuffled labels\n(null control)"}
 order = list(labels)[::-1]
 se = sig.ensemble_ic_std / np.sqrt(sig.ensemble_ic_dates)
 y = np.arange(len(order))
 colors = [RED if k == "permuted_labels" else BLUE if k == "full" else GREY for k in order]
 
-fig, ax = plt.subplots(figsize=(5.6, 3.1))
+fig, ax = plt.subplots(figsize=(6.2, 3.1))
 ax.barh(y, sig.loc[order, "ensemble_mean_rank_ic"], xerr=1.96 * se.loc[order], color=colors, alpha=.9,
         error_kw=dict(lw=1.3, capsize=2.5))
 ax.axvline(0, color="black", lw=.9)
@@ -69,11 +69,11 @@ plt.close(fig)
 # 3. Risk models: out-of-sample likelihood gain over Ledoit-Wolf --------------------------------
 ll = pd.read_csv(ROOT / "results_rose/covariance/loglik_by_week.csv", parse_dates=["signal_date"])
 wide = ll.pivot(index="signal_date", columns="risk_model", values="loglik_per_name")
-names = {"pca_k3": "PCA K=3", "pca_k5": "PCA K=5", "ca_linear_k3": "AE linear\nK=3",
-         "ca_linear_k5": "AE linear\nK=5", "ca_deep_k3": "AE deep\nK=3", "ca_deep_k5": "AE deep\nK=5"}
+names = {"pca_k3": "PCA\nK=3", "pca_k5": "PCA\nK=5", "ca_linear_k3": "AE lin\nK=3",
+         "ca_linear_k5": "AE lin\nK=5", "ca_deep_k3": "AE deep\nK=3", "ca_deep_k5": "AE deep\nK=5"}
 diff = pd.DataFrame({k: wide[k] - wide["ledoit_wolf"] for k in names})
 mean, se = diff.mean(), diff.std(ddof=1) / np.sqrt(len(diff))
-fig, ax = plt.subplots(figsize=(5.4, 3.3))
+fig, ax = plt.subplots(figsize=(4.6, 2.9))
 colors = [GREY, GREY, BLUE, BLUE, BLUE, BLUE]
 ax.bar(range(len(names)), mean, yerr=1.96 * se, color=colors, capsize=3, alpha=.9)
 ax.axhline(0, color="black", lw=.8)
@@ -87,14 +87,14 @@ plt.close(fig)
 cp = pd.read_csv(ROOT / "results_rose/covariance/performance.csv")
 grid = cp.pivot_table(index="risk_model", columns="strategy", values="Sharpe")
 order = ["sample", "ledoit_wolf", "pca_k3", "pca_k5", "ca_linear_k3", "ca_linear_k5", "ca_deep_k3", "ca_deep_k5"]
-fig, ax = plt.subplots(figsize=(5.4, 3.3))
-for col, color, label in [("gru_12w_ens", BLUE, "GRU 12w"), ("mlp_ens", GREEN, "MLP"), ("ml_ensemble", GREY, "ML ensemble"),
-                          ("min_variance", PURPLE, "No signal (min var)")]:
+fig, ax = plt.subplots(figsize=(4.6, 2.9))
+# MLP and ML ensemble are flat in the same way; they stay in the backup table and the report.
+for col, color, label in [("gru_12w_ens", BLUE, "GRU 12w"), ("min_variance", PURPLE, "No signal (min var)")]:
     ax.plot(range(len(order)), grid.loc[order, col], "o-", color=color, label=label, lw=1.8)
 ax.axhline(grid.loc["ledoit_wolf", "equal_weight"], color=ORANGE, ls="--", label="Equal weight")
-ax.set_xticks(range(len(order)), ["sample", "Ledoit-\nWolf", "PCA\nK=3", "PCA\nK=5", "AE lin\nK=3", "AE lin\nK=5", "AE deep\nK=3", "AE deep\nK=5"], fontsize=9)
+ax.set_xticks(range(len(order)), ["sample", "LW", "PCA\nK=3", "PCA\nK=5", "AE lin\nK=3", "AE lin\nK=5", "AE deep\nK=3", "AE deep\nK=5"], fontsize=8)
 ax.set_ylabel("Net Sharpe")
-ax.legend(frameon=False, fontsize=8, ncol=3, loc="lower center", bbox_to_anchor=(.5, 1.0))
+ax.legend(frameon=False, fontsize=8.5, ncol=3, loc="lower center", bbox_to_anchor=(.5, 1.0), columnspacing=1.0, handlelength=1.6)
 fig.tight_layout()
 fig.savefig(OUT / "risk_grid.png")
 plt.close(fig)
