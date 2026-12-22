@@ -1,4 +1,5 @@
-% Four presenters, 16 main slides and 11 backup slides. See SPEAKER_PLAN.md.
+% Four presenters, 18 main slides (including cover) and 11 backup slides.
+% Cover unnumbered; main 1--17; backup B1--B11. See SPEAKER_PLAN.md.
 % Each \note{...} is the speaker script for its frame; the (m:ss) tag is the time budget.
 % Numbers: results/, results_rose/ (ablations, risk models) and results_diagnostics/
 % (why the GRU did not help, scripts/diagnose_signal.py). Figures: make_figures.py.
@@ -19,8 +20,8 @@
 \end{frame}
 
 % ---------------------------------------------------------------- 2. short answer
-\begin{frame}[plain,noframenumbering]
-  \vspace{0.5cm}
+\begin{frame}
+  \vspace{0.3cm}
   {\small\bfseries\color{oiblue}THE SHORT ANSWER}\par\vspace{4pt}
   {\fontsize{23}{27}\selectfont\bfseries\color{ink}No. Reading history did not help,\\and no model beat equal weight.}\par
   \vspace{0.7cm}
@@ -33,7 +34,12 @@
 % Slides 3--8: Hongjun Ding
 \input{setup_models}
 
-% ---------------------------------------------------------------- 9. results table
+% ---------------------------------------------------------------- 9. results divider
+\sectiondivider{Results and significance}
+  {Performance, equal weighting and uncertainty}{Hao Li}
+  {\textbf{[Hao] (0:00)} Section divider. Continue to the results table for the existing introduction.}
+
+% ---------------------------------------------------------------- 10. results table
 \begin{frame}{Out-of-sample performance: 107 weeks, after costs}
   \centering
   \small
@@ -57,7 +63,7 @@
   \note{\textbf{[Hao] (1:00)} Thanks, Hongjun. These are the headline results after costs. The GRU has the best Sharpe of the learned strategies, 0.21 against 0.18 and 0.13, helped mostly by lower turnover. But the grey rows are what matter: equal weight and minimum variance, which use no signal, beat every learned strategy. The market did far better than all of them, which tells us the restricted universe, not the model, drives most of the gap.}
 \end{frame}
 
-% ---------------------------------------------------------------- 10. relative to equal weight
+% ---------------------------------------------------------------- 11. relative to equal weight
 \begin{frame}{Level with equal weight until 2020, then behind}
   \centering
   \includegraphics[width=0.68\textwidth]{figures/relative.png}
@@ -66,7 +72,7 @@
   \note{\textbf{[Hao] (0:50)} To strip out the universe effect, we divide each strategy's wealth by equal weight's. Through 2019 the GRU and the classical models are level with it. In the 2020 crash and recovery they fall behind, finishing eleven to fifteen percent lower, while minimum variance holds up better. That is a single episode of about forty-six weeks, so it is a warning, not a stable property of any model.}
 \end{frame}
 
-% ---------------------------------------------------------------- 11. statistics
+% ---------------------------------------------------------------- 12. statistics
 \begin{frame}{No difference survives the uncertainty of a two-year test}
   \begin{columns}[T]
     \begin{column}{0.66\textwidth}
@@ -82,8 +88,13 @@
   \note{\textbf{[Hao] (0:50)} We tested every difference with a paired block bootstrap, corrected for multiple comparisons. The GRU beats the classical ensemble by 1.7 percent a year, but the interval runs from minus three to plus seven and the adjusted p-value is one. In the second family, each signal is compared with its own no-signal portfolio, and every point estimate is negative: using the signal did not beat not using it. We also checked that the conclusion survives a dollar-volume universe, other alpha scalings and higher costs; those are in the backup. Yueqi will now show what our own ablations and risk model added.}
 \end{frame}
 
-% ---------------------------------------------------------------- 12. our ablations
-\begin{frame}{Ablations: indistinguishable from a shuffled-label control}
+% ---------------------------------------------------------------- 13. ablations and risk divider
+\sectiondivider{Ablations and the risk model}
+  {Signal diagnostics and autoencoder covariance}{Yueqi Lin}
+  {\textbf{[Yueqi] (0:00)} Section divider. Continue to the ablation slide for the existing introduction.}
+
+% ---------------------------------------------------------------- 14. our ablations
+\begin{frame}[shrink=15]{Ablations: indistinguishable from a shuffled-label control}
   \centering
   \includegraphics[width=0.58\textwidth]{figures/ablation.png}
   \vspace{2pt}
@@ -97,7 +108,7 @@
   \note{\textbf{[Yueqi] (1:00)} Thanks, Hao. This is our ablation study: we change one thing at a time, with five seeds each, and measure how well each variant ranks stocks, using the weekly rank correlation with next week's returns. Blue is the full GRU, grey are variants that drop a feature group or use squared error, and orange is the control: a model trained on shuffled labels, which has no skill by construction. The whiskers are ninety-five percent intervals, and none of them excludes zero. The control scores 0.015 against 0.020 for the real model, so we cannot tell our model from one that learned nothing. The intervals are about plus or minus 0.04, wider than any gap between bars, so we should not read the ordering. We also checked Sharpe ratios against twenty random-score portfolios; that is in the backup. So why did none of the variants help?}
 \end{frame}
 
-% ---------------------------------------------------------------- 13. why (diagnostics)
+% ---------------------------------------------------------------- 15. why (diagnostics)
 \begin{frame}{Why memory and nonlinearity had nothing to add}
   \begin{columns}[T]
     \begin{column}{0.49\textwidth}
@@ -125,8 +136,8 @@
   \note{\textbf{[Yueqi] (1:00)} So why did neither memory nor nonlinearity help? We measured four reasons. First, the signal is tiny: the best model's rank correlation is 0.034, about a tenth of a percent of next week's variance, and in the three years each model trains on, only one of the twenty-one features is significant on its own. A flexible model has little to amplify and mostly fits noise. Second, the history the GRU reads is already in its inputs: momentum, volatility and betas are trailing windows whose ranking barely changes from one week to the next, so twelve weeks of them mostly repeat, and four-, twelve- and twenty-six-week windows perform alike. Third, five of the six strongest relationships changed sign in 2020, so fitting the past more closely did not help. Fourth, the portfolios share about eighty percent of their holdings; at the GRU's edge over the ensemble it would take about seventeen years of data to be significant. Now our second deep-learning component, the risk model.}
 \end{frame}
 
-% ---------------------------------------------------------------- 14. autoencoder method
-\begin{frame}{Risk model: a conditional autoencoder factor covariance}
+% ---------------------------------------------------------------- 16. autoencoder method
+\begin{frame}[shrink=3]{Risk model: a conditional autoencoder factor covariance}
   \centering
   \begin{tikzpicture}[node distance=0.4cm]
     \node[box, text width=2.3cm] (z) {Stock characteristics\\$z_{i,t}$ (21 + const)};
@@ -160,7 +171,7 @@
   \note{\textbf{[Yueqi] (0:50)} For risk, we replaced Ledoit-Wolf with a conditional autoencoder factor model, following Gu, Kelly and Xiu. A small network maps each stock's characteristics, plus a constant, to its exposures to a few factors, with weights shared across stocks. The factors come from a linear layer on managed portfolios. The covariance is the standard factor form: exposures times factor covariance times exposures transposed, plus diagonal residual variance. We compare it with the sample covariance, Ledoit-Wolf and a PCA factor model.}
 \end{frame}
 
-% ---------------------------------------------------------------- 15. autoencoder results
+% ---------------------------------------------------------------- 17. autoencoder results
 \begin{frame}{Better risk forecasts, but portfolios barely notice}
   \begin{columns}[T]
     \begin{column}{0.49\textwidth}
@@ -183,8 +194,8 @@
   \note{\textbf{[Yueqi] (1:15)} On forecasting accuracy the autoencoder helps. Measured by the likelihood of each week's realized returns under each model's covariance, all four autoencoder variants beat Ledoit-Wolf by between twelve and fifteen hundredths of a unit per name, with t-statistics between four and a half and six and a half, and they are better calibrated. The best is the linear model with five factors, though its edge over PCA is only borderline, a t-statistic of two. But the right-hand chart shows the portfolios barely move: the lines are flat, no risk model is significantly different from Ledoit-Wolf, and even a singular sample covariance performs the same. The reason is the constraints: a two percent cap on a hundred stocks forces about fifty holdings whatever the covariance, so the risk model has little room to act. The autoencoder also changes weekly, which more than doubles turnover and costs money.}
 \end{frame}
 
-% ---------------------------------------------------------------- 16. takeaways
-\begin{frame}{What this project shows}
+% ---------------------------------------------------------------- 18. takeaways
+\begin{frame}[shrink=3]{What this project shows}
   \begin{columns}[T]
     \begin{column}{0.49\textwidth}
       \begin{cardh}{1 \ Memory added nothing}
@@ -213,6 +224,8 @@
 
 % ================================================================ backup
 \appendix
+% Metropolis hides appendix numbering and resets the footer; restore ours.
+\setbeamertemplate{footline}[project]
 
 \begin{frame}{Backup: equity curves, net of costs}
   \centering

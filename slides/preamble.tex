@@ -38,6 +38,39 @@
 \setbeamertemplate{enumerate item}{\color{oiblue}\bfseries\insertenumlabel.}
 \renewcommand{\arraystretch}{1.22}
 
+% One numbering scheme for the main talk and a separate B-prefixed appendix.
+\newcommand{\slidepresenter}{}
+\makeatletter
+\newcommand{\projectframenumber}{%
+  \ifbeamer@inappendix
+    B\insertframenumberinappendix/\insertappendixframenumber
+  \else
+    \insertframenumber/\insertmainframenumber
+  \fi}
+\makeatother
+\defbeamertemplate{footline}{project}{%
+  \hbox to \paperwidth{\hspace{0.5cm}\scriptsize\color{muted}%
+    \projectframenumber\hfil
+    \textbf{\color{ink}\slidepresenter}\hspace{0.5cm}}\vskip 5pt}
+\setbeamertemplate{footline}[project]
+
+% Shared section divider, matching the original setup/models divider.
+\newcommand{\sectiondivider}[4]{%
+  \begingroup
+  \setbeamertemplate{frametitle}{}
+  \renewcommand{\slidepresenter}{#3}
+  \begin{frame}{#1}
+    \begin{tikzpicture}[remember picture,overlay,shift={(current page.north west)},
+      x=0.47244bp,y=-0.47244bp,
+      every node/.style={inner sep=0pt,outer sep=0pt,anchor=base west}]
+      \fill[oiblue] (0,0) rectangle (21,540);
+      \node[font={\fontsize{24bp}{28bp}\selectfont\bfseries}] at (84,274) {#1};
+      \node[font={\fontsize{13bp}{16bp}\selectfont},text=muted] at (86,332) {#2};
+    \end{tikzpicture}
+    \note{#4}
+  \end{frame}
+  \endgroup}
+
 \tikzset{
   box/.style={draw=oiblue!60, rounded corners=4pt, fill=oiblue!7, align=center, thick,
               minimum height=1.0cm, text width=1.75cm, font=\scriptsize, inner sep=3pt},
