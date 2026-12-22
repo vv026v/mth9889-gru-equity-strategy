@@ -24,12 +24,12 @@
 \begin{frame}[shrink=4]
   \vspace{0.3cm}
   {\small\bfseries\color{oiblue}THE SHORT ANSWER}\par\vspace{4pt}
-  {\fontsize{23}{27}\selectfont\bfseries\color{ink}No reliable outperformance\\over equal weight.}\par
+  {\fontsize{23}{27}\selectfont\bfseries\color{ink}Results depend on the setup.\\No robust DL advantage established.}\par
   \vspace{0.7cm}
-  \statl{0.44}{Best explored Sharpe}{1-year GRU + rank weights. Equal weight: 0.42; the difference is not significant.}{oiorange}\hfill
-  \statl{0.020}{Original GRU rank IC}{A model trained on shuffled labels scores 0.015, so we cannot tell them apart.}{oiblue}\hfill
-  \statl{+0.15}{Autoencoder risk gain}{Best likelihood gain over Ledoit--Wolf, but portfolios do not improve.}{oigreen}
-  \note{\textbf{[Luwei] (0:50)} Here is the short answer: we did not establish reliable outperformance over equal weight. The original GRU has Sharpe 0.21 versus equal weight's 0.42. Additional experiments improve the best explored combination to about 0.44 by changing training history and portfolio construction, but its edge over equal weight remains small and uncertain. The original GRU's rank IC is also hard to distinguish from a shuffled-label control. Finally, the autoencoder improves covariance forecasting likelihood, but not portfolio outcomes reliably. We will separate better backtest numbers from evidence of predictive skill. Hongjun will now take you through the setup, the models and how we made the comparison fair.}
+  \statl{0.43}{Allocation sensitivity}{Same main GRU scores: Sharpe 0.21 with the original rule, 0.43 with rank weights.}{oiorange}\hfill
+  \statl{0.015}{Best Sharpe gap}{GRU 0.437 vs equal weight 0.422. No significant mean-return gain.}{oiblue}\hfill
+  \statl{+0.15}{Autoencoder risk gain}{Best likelihood gain over Ledoit--Wolf, without a confirmed portfolio gain.}{oigreen}
+  \note{\textbf{[Luwei] (0:50)} Our central finding is that results are sensitive to modeling and portfolio choices, while a robust deep-learning advantage remains unproven. With the same main GRU scores, changing the allocation rule moves Sharpe from 0.21 to about 0.43. Other choices, including the stock universe, can change which model leads. Yet the best explored GRU combination exceeds equal weight by only 0.015 in Sharpe, and its mean-return gain is not statistically confirmed. The autoencoder improves covariance forecasting likelihood without a confirmed portfolio gain. Sensitivity to choices is something we observe directly; uncertainty about gains is a separate result. Neither means deep learning can never work. Hongjun will now take you through the setup, the models and how we made the comparison fair.}
 \end{frame}
 
 % Slides 3--8: Hongjun Ding
@@ -202,35 +202,35 @@
 
 % ---------------------------------------------------------------- 21. conclusions divider
 \sectiondivider{Conclusions}
-  {What improved, what remains unproven}{Yueqi Lin}
+  {Sensitive results, an unproven model advantage}{Yueqi Lin}
   {\textbf{[Yueqi] (0:00)} Section divider. Continue to the final conclusions.}
 
 % ---------------------------------------------------------------- 22. takeaways
 \begin{frame}[shrink=3]{What this project shows}
   \begin{columns}[T]
     \begin{column}{0.49\textwidth}
-      \begin{cardh}{1 \ Sequence gains remain uncertain}
-        Original GRU IC is hard to separate from its shuffled-label control.
+      \begin{cardh}{1 \ Results depend on choices}
+        Training, allocation and caps change results; the GRU/ML ranking can reverse.
       \end{cardh}
-      \begin{cardh}{3 \ Better risk forecast, same portfolio}
-        The autoencoder wins on likelihood and calibration, not under tight caps.
+      \begin{cardh}{3 \ Risk fit is not portfolio value}
+        The autoencoder improves likelihood, without a confirmed portfolio gain.
       \end{cardh}
     \end{column}
     \begin{column}{0.49\textwidth}
-      \begin{cardh}[oired]{2 \ Construction changes returns}
-        Best explored Sharpe: 0.437 vs equal weight 0.422. No reliable edge.
+      \begin{cardh}[oired]{2 \ Model advantage is unproven}
+        Best explored Sharpe: 0.437 vs equal weight 0.422. The gain remains uncertain.
       \end{cardh}
-      \begin{cardh}[oired]{4 \ Exploration needs new data}
-        Training and allocation variants reuse the test. Confirm them on fresh data.
+      \begin{cardh}[oired]{4 \ Test the choices on new data}
+        Freeze the settings before a longer, point-in-time evaluation.
       \end{cardh}
     \end{column}
   \end{columns}
   \begin{card}[oigreen]{Takeaway}\footnotesize
-    Portfolio construction can improve a backtest without establishing stock-selection skill.
+    Performance is sensitive to modeling and portfolio choices; a robust deep learning advantage remains unproven.
   \end{card}
   \vfill
   {\tiny \textbf{Limits:} 107 weeks, survivor universe, design refined on this test period. \textbf{Next:} longer point-in-time sample, fresh validation. Built on the course baseline (O.~Missaoui); AI assistance was used, see the course disclosure policy. Code: \texttt{mth9889-gru-equity-strategy}.}
-  \note{\textbf{[Yueqi] (1:00)} To conclude, separate prediction quality from portfolio construction. The original GRU's rank IC is difficult to distinguish from the shuffled-label control. Changing training history and allocation raises the best explored Sharpe to 0.437, but equal weight is 0.422, the portfolios are highly correlated, and the excess return is uncertain. Looser position caps also change performance, so original portfolio returns are not a pure measure of model quality. The autoencoder improves covariance forecasting likelihood and calibration, but we do not confirm better portfolio outcomes. All of these variants reuse a short test with one market shock and a survivor universe. The next step is to fix the choices before evaluating new point-in-time data. Better backtest numbers alone do not establish stock-selection skill. Thank you; we are happy to take questions.}
+  \note{\textbf{[Yueqi] (1:00)} Our central conclusion is about sensitivity and robustness. Training history, allocation rules and position limits change the reported performance; changing the universe can reverse the GRU's lead over classical ML. That is direct evidence that conclusions depend on the setup. Separately, neither the one-year improvement nor the best explored combination's lead over equal weight is statistically confirmed. High correlation with equal weight is not proof that the model has no skill, and a nonsignificant difference does not prove instability. The autoencoder likewise improves forecasting likelihood without an established portfolio gain. Taken together, these experiments do not establish a robust, repeatable deep-learning advantage. They also do not prove deep learning is universally ineffective. The next step is to fix the modeling and portfolio choices before evaluation on a longer, fresh point-in-time sample. Thank you; we are happy to take questions.}
 \end{frame}
 
 % ================================================================ backup

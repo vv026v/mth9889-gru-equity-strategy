@@ -31,4 +31,8 @@ These slides summarize completed exploratory experiments. No models were retrain
 
 ## Presentation changes
 
-The opening and conclusions distinguish numerical improvement from reliable outperformance. Original results and signal diagnostics are labeled as the original setup, so the new 1-year/rank numbers are not mixed with them. The diagnostics no longer interpret squared rank IC as return R-squared. The original universe and full cap/risk sensitivity pages remain in backup; the cap summary is also shown in the new main slide.
+The opening and final conclusions now focus on sensitivity to modeling and portfolio choices, with no robust deep-learning advantage established. This means sensitivity of conclusions to the setup, not simply high return volatility. Training-history, allocation and cap comparisons directly show sensitivity; the universe check shows that GRU/ML rankings can reverse. Confidence intervals and corrected p-values separately describe uncertainty about incremental gains. Nonsignificance alone does not prove instability, zero skill or universal ineffectiveness.
+
+Printed slide 14/21 links this conclusion to two controls: the best explored GRU versus equal weight, and the GRU versus a portfolio retaining its sector weights but removing within-sector stock tilts. Weight overlap and return correlation remain in the speaker notes as context rather than headline evidence. A highly correlated strategy can still possess alpha; correlation is not used to dismiss predictive skill.
+
+Original results and signal diagnostics are labeled as the original setup, so the new 1-year/rank numbers are not mixed with them. The diagnostics no longer interpret squared rank IC as return R-squared. The original universe and full cap/risk sensitivity pages remain in backup; the cap summary is also shown in the new main slide. No numerical experiment results changed in this narrative edit.
