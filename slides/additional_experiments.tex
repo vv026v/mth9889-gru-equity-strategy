@@ -14,7 +14,7 @@
 \begin{frame}{Additional experiments: training history}
   \begin{tikzpicture}[experiment canvas]
     \experimentText{60}{142}{10.19}{Does more recent training data help? Keep the original portfolio rule fixed.}
-    \experimentText[text=experimentGray]{60}{170}{8.33}{Same 107 test weeks, 3-seed networks, 12-week GRU input and trading costs.}
+    \experimentText[text=experimentGray]{60}{170}{8.33}{Same 107 weeks and costs. Local 3-year GRU: 0.182 (saved main: 0.205).}
     \draw[ink,line width=0.71bp] (60,195)--(900,195);
     \experimentBold{70}{222}{9.03}{Training history}
     \experimentBold[anchor=base east]{421}{222}{9.03}{ML Sharpe}
@@ -41,12 +41,12 @@
     \experimentText[anchor=base east]{736}{358}{9.49}{0.267}
     \experimentText[anchor=base east]{892}{358}{9.49}{0.0154}
     \draw[ink,line width=0.47bp] (60,373)--(900,373);
-    \experimentBold[text=oiblue]{60}{410}{10.19}{One year helps the GRU versus three; shorter is not always better.}
-    \experimentText{60}{442}{9.03}{EMA training weights did not consistently help; all four weighted GRU Sharpe ratios fell.}
-    \experimentText[text=experimentGray]{60}{474}{7.41}{All histories rerun in one environment: 3-year GRU Sharpe 0.182, versus saved main 0.205.}
-    \experimentText[text=experimentGray]{60}{494}{7.41}{No confirmed mean-return gain versus 3 years. Exploratory reuse of the same test period.}
+    \experimentBold[text=oiblue]{60}{407}{10.19}{GRU gains are positive, but not significant at the 5\% level.}
+    \experimentText{60}{438}{9.03}{1y minus 3y: $\Delta$Sharpe +0.080; 95\% interval [$-0.020$, +0.264].}
+    \experimentText{60}{467}{8.80}{$\Delta$Rank IC +0.0218; 95\% interval [$-0.0005$, +0.0429]; Holm $p=0.103$.}
+    \experimentText[text=experimentGray]{60}{494}{7.18}{8-week paired blocks, 2,000 draws. IC: Holm across 1y/5y vs 3y. Exploratory reuse of the same test.}
   \end{tikzpicture}
-  \note{\textbf{[Luwei] (1:00)} Thanks, Hao. We then asked whether the result depended on our training and portfolio choices. First, we changed the training history while holding the original portfolio rule fixed. All three windows were rerun in the same environment, so the three-year GRU control here has Sharpe 0.182, rather than the saved main result of 0.205. One year increases the GRU's average rank IC to 0.0433 and Sharpe to 0.262. ML and MLP do not show the same Sharpe improvement. But five years has a slightly higher GRU Sharpe, despite lower IC, and emphasizing recent samples with exponential weights does not consistently help. So there is no simple newer-is-better rule. The one-year versus three-year mean-return difference is not significant after correction. The windows include the fixed 26-week validation period; the initial fitting sample is therefore particularly short in the one-year case. These are exploratory comparisons on the same test period, not fresh confirmation.}
+  \note{\textbf{[Luwei] (1:00)} Thanks, Hao. We changed training history while keeping the original portfolio rule fixed. All windows were rerun in one environment, so the three-year control here has Sharpe 0.182, not the saved main value of 0.205. One year raises the GRU's IC from 0.0214 to 0.0433 and Sharpe from 0.182 to 0.262. Are those improvements significant? We paired the same 107 weeks and resampled eight-week blocks, two thousand times. The Sharpe gain is 0.080, but its 95 percent interval runs from minus 0.020 to plus 0.264. The IC gain is 0.0218; its interval also includes zero. The raw two-sided IC p-value is 0.051, rising to 0.103 after correcting the one-year and five-year comparisons against three years. Neither gain is confirmed at five percent. The separate annual mean-return gain is 2.12 percentage points, with an interval from minus 0.71 to plus 5.10 and Holm p of 0.324; this is not a Sharpe p-value or a CAGR difference. ML and MLP's corresponding differences are also uncertain. These are point-estimate improvements, not proof that recent data is better, and they reuse the same test period.}
 \end{frame}
 
 \begin{frame}{Additional experiments: portfolio construction}
