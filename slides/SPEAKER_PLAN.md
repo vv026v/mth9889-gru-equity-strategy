@@ -10,7 +10,7 @@ Only the cover is unnumbered. Main numbering runs from 1/23 to 23/23; backup num
 | Hongjun Ding | 3 to 8 | 2/23 to 7/23 | 4:00 | Setup, walk-forward test, ML ensemble, MLP and GRU |
 | Hao Li | 9 to 14 | 8/23 to 13/23 | Untimed | Results, costs, performance against equal weight, non-ML benchmarks, significance |
 | Luwei Cai | 15 to 17 | 14/23 to 16/23 | 3:00 | Additional experiments: history, allocation, comparison with equal weight |
-| Yueqi Lin | 18 to 24 | 17/23 to 23/23 | 5:05 | Ablations, diagnostics of the original signals, the autoencoder risk model and its results, and the conclusions |
+| Yueqi Lin | 18 to 24 | 17/23 to 23/23 | 4:35 | Ablations, diagnostics of the original signals, the autoencoder risk model and its results, and the conclusions |
 
 Order of speakers: Luwei (1-2) -> Hongjun (3-8) -> Hao (9-14) -> Luwei (15-17) -> Yueqi (18-24).
 

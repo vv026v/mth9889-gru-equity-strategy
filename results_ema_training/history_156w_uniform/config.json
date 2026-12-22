@@ -1,0 +1,46 @@
+{
+  "universe_start": "2013-01-01",
+  "universe_end": "2013-12-31",
+  "universe_size": 100,
+  "universe_metric": "share_volume",
+  "test_start": "2018-11-01",
+  "test_end": "2020-11-20",
+  "train_weeks": 156,
+  "time_half_life_weeks": null,
+  "validation_weeks": 26,
+  "ff_window": 52,
+  "sequence_lengths": [
+    4,
+    12,
+    26
+  ],
+  "primary_sequence": 12,
+  "seeds": [
+    42,
+    7,
+    2026
+  ],
+  "refit_weeks": 13,
+  "hidden_size": 16,
+  "max_epochs": 20,
+  "patience": 4,
+  "dates_per_batch": 8,
+  "learning_rate": 0.001,
+  "weight_decay": 0.001,
+  "refit_on_validation": true,
+  "loss": "ic",
+  "max_weight": 0.02,
+  "sector_cap": 0.25,
+  "risk_aversion": 5.0,
+  "l2_penalty": 0.1,
+  "alpha_ic": 0.05,
+  "alpha_ic_sensitivity": [
+    0.02,
+    0.05,
+    0.1,
+    null
+  ],
+  "cost_bps": 10.0,
+  "bootstrap_samples": 2000,
+  "bootstrap_block_weeks": 8
+}

@@ -1,0 +1,21 @@
+{
+  "unit_tests_passed": 40,
+  "histories": [
+    52,
+    156,
+    260
+  ],
+  "refits_per_history": 9,
+  "log_entries_per_history": 63,
+  "test_holding_periods": 107,
+  "checks": [
+    "matured_labels",
+    "purged_validation_boundary",
+    "full_investment",
+    "stock_cap",
+    "sector_cap",
+    "identical_no_signal_benchmarks",
+    "original_allocation_reproduction"
+  ],
+  "main_branch_modified": false
+}

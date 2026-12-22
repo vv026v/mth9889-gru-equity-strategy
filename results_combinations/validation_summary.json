@@ -1,0 +1,166 @@
+{
+  "portfolio_runs": [
+    {
+      "setting": "1y_uniform",
+      "allocation": "mean_variance",
+      "periods": 107,
+      "fully_invested": true,
+      "stock_cap": true,
+      "sector_cap": true
+    },
+    {
+      "setting": "1y_uniform",
+      "allocation": "rank_proportional",
+      "periods": 107,
+      "fully_invested": true,
+      "stock_cap": true,
+      "sector_cap": true
+    },
+    {
+      "setting": "1y_uniform",
+      "allocation": "shifted_score_proportional",
+      "periods": 107,
+      "fully_invested": true,
+      "stock_cap": true,
+      "sector_cap": true
+    },
+    {
+      "setting": "3y_uniform",
+      "allocation": "mean_variance",
+      "periods": 107,
+      "fully_invested": true,
+      "stock_cap": true,
+      "sector_cap": true
+    },
+    {
+      "setting": "3y_uniform",
+      "allocation": "rank_proportional",
+      "periods": 107,
+      "fully_invested": true,
+      "stock_cap": true,
+      "sector_cap": true
+    },
+    {
+      "setting": "3y_uniform",
+      "allocation": "shifted_score_proportional",
+      "periods": 107,
+      "fully_invested": true,
+      "stock_cap": true,
+      "sector_cap": true
+    },
+    {
+      "setting": "5y_uniform",
+      "allocation": "mean_variance",
+      "periods": 107,
+      "fully_invested": true,
+      "stock_cap": true,
+      "sector_cap": true
+    },
+    {
+      "setting": "5y_uniform",
+      "allocation": "rank_proportional",
+      "periods": 107,
+      "fully_invested": true,
+      "stock_cap": true,
+      "sector_cap": true
+    },
+    {
+      "setting": "5y_uniform",
+      "allocation": "shifted_score_proportional",
+      "periods": 107,
+      "fully_invested": true,
+      "stock_cap": true,
+      "sector_cap": true
+    },
+    {
+      "setting": "3y_half26w",
+      "allocation": "mean_variance",
+      "periods": 107,
+      "fully_invested": true,
+      "stock_cap": true,
+      "sector_cap": true
+    },
+    {
+      "setting": "3y_half26w",
+      "allocation": "rank_proportional",
+      "periods": 107,
+      "fully_invested": true,
+      "stock_cap": true,
+      "sector_cap": true
+    },
+    {
+      "setting": "3y_half26w",
+      "allocation": "shifted_score_proportional",
+      "periods": 107,
+      "fully_invested": true,
+      "stock_cap": true,
+      "sector_cap": true
+    }
+  ],
+  "benchmark_paths_identical": true,
+  "eligibility_identical": true,
+  "signal_ic_unchanged_by_allocation": true,
+  "original_optimizer_reproduction": [
+    {
+      "setting": "1y_uniform",
+      "model": "ml_ensemble",
+      "max_abs_return_difference": 3.923250613269147e-14
+    },
+    {
+      "setting": "1y_uniform",
+      "model": "mlp_ens",
+      "max_abs_return_difference": 3.542999227335031e-14
+    },
+    {
+      "setting": "1y_uniform",
+      "model": "gru_12w_ens",
+      "max_abs_return_difference": 1.6390534762766862e-13
+    },
+    {
+      "setting": "3y_uniform",
+      "model": "ml_ensemble",
+      "max_abs_return_difference": 4.301420331032091e-14
+    },
+    {
+      "setting": "3y_uniform",
+      "model": "mlp_ens",
+      "max_abs_return_difference": 1.191408083300871e-13
+    },
+    {
+      "setting": "3y_uniform",
+      "model": "gru_12w_ens",
+      "max_abs_return_difference": 4.1369685455094896e-14
+    },
+    {
+      "setting": "5y_uniform",
+      "model": "ml_ensemble",
+      "max_abs_return_difference": 7.034997584476343e-14
+    },
+    {
+      "setting": "5y_uniform",
+      "model": "mlp_ens",
+      "max_abs_return_difference": 2.441102875394563e-14
+    },
+    {
+      "setting": "5y_uniform",
+      "model": "gru_12w_ens",
+      "max_abs_return_difference": 7.229980503176137e-14
+    },
+    {
+      "setting": "3y_half26w",
+      "model": "ml_ensemble",
+      "max_abs_return_difference": 4.250766405533568e-14
+    },
+    {
+      "setting": "3y_half26w",
+      "model": "mlp_ens",
+      "max_abs_return_difference": 6.841055499862136e-14
+    },
+    {
+      "setting": "3y_half26w",
+      "model": "gru_12w_ens",
+      "max_abs_return_difference": 6.698808174832038e-14
+    }
+  ],
+  "exploratory_post_selection": true
+}

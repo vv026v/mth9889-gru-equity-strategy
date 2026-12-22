@@ -1,0 +1,11 @@
+{
+  "date_target_and_risk_free_alignment": true,
+  "weekly_ic_reproduces_saved_metrics": true,
+  "returns_and_sharpe_intervals_reproduce_original_tests": true,
+  "weeks": 107,
+  "block_weeks": 8,
+  "samples": 2000,
+  "seed": 42,
+  "exploratory_same_test_period": true,
+  "sharpe_p_value": "not computed; use direct Sharpe-difference CI, not return-mean p-value"
+}
