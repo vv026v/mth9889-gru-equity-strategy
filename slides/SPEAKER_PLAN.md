@@ -2,7 +2,7 @@
 
 The deck now has 22 main PDF pages (including the cover and four section dividers) and 11 backup pages. The three additional-experiment slides add a proposed 3:00, taking the speech budget to 15:50 before handoffs. The original 12-minute target requires cuts or faster delivery; section dividers have no additional script except Hongjun's existing introduction.
 
-Only the cover is unnumbered. Main numbering runs from 1/21 to 21/21; backup numbering runs from B1/11 to B11/11. The presenter name is at the bottom right, with a small gap above the page number. This table uses PDF page numbers.
+Only the cover is unnumbered. Main numbering runs from 1/21 to 21/21; backup numbering runs from B1/11 to B11/11. Main slides show the presenter name at the bottom right, with a small gap above the page number. Backup slides show only the B-prefixed page number, with no presenter name. This table uses PDF page numbers.
 
 | Presenter | Main slides | Printed footer numbers | Budget | Topic |
 |---|---|---|---|---|
