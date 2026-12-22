@@ -1,12 +1,12 @@
 % Shared preamble: build with XeLaTeX (see Makefile).
-\documentclass[aspectratio=169,11pt]{beamer}
+\documentclass[aspectratio=169,11pt,xcolor=table]{beamer}
 \usetheme[progressbar=head,numbering=fraction,background=light]{metropolis}
 \usepackage{fontspec}
 \IfFontExistsTF{Avenir Next}{%
   \setmainfont{Avenir Next}[BoldFont={Avenir Next Demi Bold}]%
   \setsansfont{Avenir Next}[BoldFont={Avenir Next Demi Bold}]}{%
-  \IfFontExistsTF{Helvetica Neue}{\setmainfont{Helvetica Neue}\setsansfont{Helvetica Neue}}{}}
-\usepackage[table]{xcolor}
+  \IfFontExistsTF{Helvetica Neue}{\setmainfont{Helvetica Neue}\setsansfont{Helvetica Neue}}{%
+    \IfFontExistsTF{Arial}{\setmainfont{Arial}\setsansfont{Arial}}{}}}
 \usepackage{array,booktabs,graphicx,amsmath,tikz}
 \usepackage[most]{tcolorbox}
 \usetikzlibrary{arrows.meta,positioning,fit,calc,backgrounds}

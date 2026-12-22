@@ -1,0 +1,175 @@
+% Hongjun's four-minute section. All styling is local to these six frames.
+\begingroup
+\definecolor{modelGreen}{HTML}{007959}
+\definecolor{gapOrange}{HTML}{B94C00}
+\definecolor{modelGray}{HTML}{4D6075}
+\definecolor{modelLine}{HTML}{C7D0D7}
+\definecolor{timeLine}{HTML}{89AAC2}
+\definecolor{unusedWeek}{HTML}{DDE2E5}
+\setbeamertemplate{footline}{%
+  \hbox to \paperwidth{\hspace{0.5cm}\scriptsize\color{muted}%
+    \insertframenumber/\inserttotalframenumber\hfil
+    \textbf{\color{ink}Hongjun Ding}\hspace{0.5cm}}\vskip 5pt}
+
+% Same coordinate system as the 960 by 540 section draft.
+\tikzset{setup canvas/.style={remember picture,overlay,shift={(current page.north west)},
+  x=0.47244bp,y=-0.47244bp,every node/.style={inner sep=0pt,outer sep=0pt,anchor=base west}}}
+\newcommand{\setupText}[5][]{%
+  \node[font={\fontsize{#4bp}{12bp}\selectfont},#1] at (#2,#3) {#5};}
+\newcommand{\setupBold}[5][]{\setupText[#1]{#2}{#3}{#4}{\textbf{#5}}}
+
+% Each bar represents one week. The MLP receives only the last snapshot.
+\newcommand{\modelDiagram}[5]{%
+  \setupText[anchor=base east,text=modelGray]{900}{145}{8.8}{#1 parameters}
+  \foreach \week in {0,...,11}{
+    \fill[#2] ({60+22*\week},185) rectangle ++(17,52);}
+  \fill[#3] (302,185) rectangle ++(17,52);
+  \setupBold[text=#3]{60}{265}{9.49}{#4}
+  \draw[->,modelGray,thick] (340,211)--(420,211);
+  \setupBold[text=#3]{453}{223}{15.74}{16 units}
+  \setupText{453}{265}{9.49}{#5}
+  \draw[->,modelGray,thick] (649,211)--(728,211);
+  \setupBold[text=#3]{755}{223}{15.74}{1 score}
+  \setupText{755}{265}{9.49}{Linear output}}
+
+{
+\setbeamertemplate{frametitle}{}
+\begin{frame}{Setup and the three models}
+  \begin{tikzpicture}[setup canvas]
+    \fill[oiblue] (0,0) rectangle (21,540);
+    \setupBold[text=oiblue]{86}{194}{11}{MTH9889}
+    \setupBold{84}{274}{24}{Setup and the three models}
+    \setupText[text=modelGray]{86}{332}{13}{Machine learning ensemble, MLP and GRU}
+  \end{tikzpicture}
+  \note{\textbf{[Hongjun] (0:25)} Thanks, Luwei. I'm Hongjun. Now that you've heard the short answer, I'll explain how the three models fit into the strategy. Hao will compare the results with equal weighting and discuss statistical significance. Yueqi will cover the GRU ablations and the autoencoder risk model.}
+\end{frame}
+}
+
+\begin{frame}{Which stocks will outperform next week?}
+  \begin{tikzpicture}[setup canvas]
+    \setupText{60}{147}{10.19}{We selected the 100 stocks with the highest average daily share volume in 2013}
+    \setupText{60}{177}{10.19}{from the supplied S\&P 500 list and kept the universe fixed.}
+    \setupBold{60}{237}{10.65}{21 weekly features per stock}
+    \setupBold{537}{237}{10.65}{Prediction target}
+    \draw[draw=ink,line width=0.66bp] (60,253)--(460,253);
+    \setupText{64}{283}{9.49}{Momentum}
+    \setupBold[anchor=base east,text=oiblue]{452}{283}{9.72}{4}
+    \draw[draw=modelLine,line width=0.47bp] (60,293)--(460,293);
+    \setupText{64}{322}{9.49}{Short-term reversal}
+    \setupBold[anchor=base east,text=oiblue]{452}{322}{9.72}{2}
+    \draw[draw=modelLine,line width=0.47bp] (60,332)--(460,332);
+    \setupText{64}{361}{9.49}{Volatility}
+    \setupBold[anchor=base east,text=oiblue]{452}{361}{9.72}{4}
+    \draw[draw=modelLine,line width=0.47bp] (60,371)--(460,371);
+    \setupText{64}{400}{9.49}{Technical indicators}
+    \setupBold[anchor=base east,text=oiblue]{452}{400}{9.72}{6}
+    \draw[draw=modelLine,line width=0.47bp] (60,410)--(460,410);
+    \setupText{64}{439}{9.49}{Fama-French factor exposures}
+    \setupBold[anchor=base east,text=oiblue]{452}{439}{9.72}{5}
+    \draw[draw=ink,line width=0.47bp] (60,449)--(460,449);
+    \setupBold[text=oiblue]{537}{284}{10.19}{We rank stocks by next week's}
+    \setupBold[text=oiblue]{537}{313}{10.19}{expected residual return.}
+    \setupText{537}{365}{9.26}{We start with each stock's return}
+    \setupText{537}{391}{9.26}{above the risk-free rate and subtract}
+    \setupText{537}{417}{9.26}{the part that the five Fama-French}
+    \setupText{537}{443}{9.26}{factors explain.}
+    \setupText[text=modelGray]{60}{506}{7.41}{\textit{The supplied stock list introduces survivorship bias because it lacks historical membership data.}}
+  \end{tikzpicture}
+  \note{\textbf{[Hongjun] (0:30)} Our lecturer gave us a working notebook for building and backtesting a portfolio. Our main question here was whether neural networks could improve the stock rankings. The test uses the notebook's 21 weekly features and a fixed list of the hundred stocks with the highest average daily share volume in 2013.}
+\end{frame}
+
+\begin{frame}{How the walk-forward test works}
+  \begin{tikzpicture}[setup canvas]
+    \setupBold{60}{143}{10.19}{107 weekly holding periods from November 2018 to November 2020}
+    \setupBold[text=oiblue]{60}{188}{9.49}{Fri, Nov 2, 2018}
+    \setupText{60}{235}{9.26}{Score each stock at}
+    \setupText{60}{260}{9.26}{the Friday close.}
+    \setupBold[text=oiblue]{350}{188}{9.49}{Mon, Nov 5}
+    \setupText{350}{235}{9.26}{Trade at the next}
+    \setupText{350}{260}{9.26}{market close.}
+    \setupBold[text=oiblue]{634}{188}{9.49}{Mon, Nov 12}
+    \setupText{634}{235}{9.26}{End the holding period.}
+    \setupText{634}{260}{9.26}{The return is now known.}
+    \draw[draw=timeLine,line width=0.94bp] (60,204)--(897,204);
+    \fill[fill=oiblue] (60,199) rectangle (70,209);
+    \fill[fill=oiblue] (350,199) rectangle (360,209);
+    \fill[fill=oiblue] (634,199) rectangle (644,209);
+    \setupBold{60}{320}{10.19}{Every 13 weeks, we move the 156-week window forward}
+    \fill[fill=oiblue] (60,342) rectangle (753,351);
+    \fill[fill=gapOrange] (753,342) rectangle (759,351);
+    \fill[fill=modelGreen] (759,342) rectangle (900,351);
+    \setupBold[text=oiblue]{60}{381}{8.80}{129 weeks of training}
+    \setupBold[anchor=base east,text=gapOrange]{740}{381}{8.33}{1-week gap}
+    \setupBold[anchor=base,text=modelGreen]{829}{381}{8.33}{26 weeks}
+    \setupBold[anchor=base,text=modelGreen]{829}{403}{8.33}{of validation}
+    \draw[draw=gapOrange,line width=0.61bp] (746,370)--(756,355);
+    \setupText{60}{453}{9.49}{We use a long-only mean-variance optimizer with a 2\% cap per stock and a 25\% cap}
+    \setupText{60}{481}{9.49}{per sector. We charge 10 basis points on every dollar traded.}
+  \end{tikzpicture}
+  \note{\textbf{[Hongjun] (0:50)} All three models try to predict next week's residual return. That's the part of a stock's excess return left after accounting for the five Fama-French factors. Take the first Friday in November. The models score stocks at Friday's close. Trades happen at Monday's close. The return only becomes available for training the following Monday. For this test, we move a three-year window forward every thirteen weeks. A one-week gap separates training from the final 26 weeks of validation. The course notebook already set the stock and sector limits and the trading cost of ten basis points per dollar traded.}
+\end{frame}
+
+\begin{frame}{The baseline combines three machine learning models}
+  \begin{tikzpicture}[setup canvas]
+    \setupText{60}{147}{10.65}{Each model uses the latest 21 features to score every stock.}
+    \draw[draw=ink,line width=0.71bp] (60,192)--(900,192);
+    \setupBold{70}{221}{9.26}{Model}
+    \setupBold{290}{221}{9.26}{How it learns}
+    \setupBold{670}{221}{9.26}{Model settings}
+    \draw[draw=ink,line width=0.47bp] (60,235)--(900,235);
+    \setupBold{70}{273}{9.95}{Elastic Net}
+    \setupText{290}{260}{9.03}{Fits a linear model and shrinks}
+    \setupText{290}{283}{9.03}{the feature coefficients.}
+    \setupText{670}{260}{9.03}{Equal mix of L1}
+    \setupText{670}{283}{9.03}{and L2 penalties}
+    \draw[draw=modelLine,line width=0.47bp] (60,297)--(900,297);
+    \setupBold{70}{335}{9.95}{Random forest}
+    \setupText{290}{322}{9.03}{Fits trees on different samples}
+    \setupText{290}{345}{9.03}{and averages their predictions.}
+    \setupText{670}{322}{9.03}{64 trees with a}
+    \setupText{670}{345}{9.03}{maximum depth of 6}
+    \draw[draw=modelLine,line width=0.47bp] (60,359)--(900,359);
+    \setupBold{70}{397}{9.95}{XGBoost}
+    \setupText{290}{384}{9.03}{Adds trees in sequence to reduce}
+    \setupText{290}{407}{9.03}{the errors of earlier trees.}
+    \setupText{670}{384}{9.03}{80 trees with a}
+    \setupText{670}{407}{9.03}{maximum depth of 3}
+    \draw[draw=ink,line width=0.47bp] (60,421)--(900,421);
+    \setupBold[text=oiblue]{60}{463}{9.72}{We standardize each model's scores across stocks each Friday, then average}
+    \setupBold[text=oiblue]{60}{490}{9.72}{the three scores for each stock with equal weights.}
+  \end{tikzpicture}
+  \note{\textbf{[Hongjun] (0:38)} The first of the three models is actually an ensemble. It uses the same three methods as the course notebook. Elastic Net fits a linear relationship. Random forest averages predictions from many decision trees. XGBoost builds trees one at a time, with each tree learning from earlier errors. For this comparison, we standardize each method's scores across stocks before averaging them. That way, a model with a wider range of predictions doesn't automatically get more influence.}
+\end{frame}
+
+\begin{frame}{The MLP uses one weekly snapshot}
+  \begin{tikzpicture}[setup canvas]
+    \setupBold{60}{145}{10.65}{Multilayer perceptron (MLP)}
+    \modelDiagram{369}{unusedWeek}{modelGreen}{1 week $\times$ 21 features}{ReLU hidden layer}
+    \setupBold{60}{337}{10.19}{What the MLP can learn}
+    \setupBold{505}{337}{10.19}{Why we include it}
+    \setupText{60}{377}{9.49}{The model can learn interactions.}
+    \setupText{60}{405}{9.49}{For example, momentum may carry}
+    \setupText{60}{433}{9.49}{a different signal when volatility is}
+    \setupText{60}{461}{9.49}{high than when it is low.}
+    \setupText{505}{377}{9.49}{The latest features already summarize}
+    \setupText{505}{405}{9.49}{past returns. Comparing the MLP with}
+    \setupText{505}{433}{9.49}{the GRU tests whether a sequence of}
+    \setupText{505}{461}{9.49}{those features adds predictive value.}
+  \end{tikzpicture}
+  \note{\textbf{[Hongjun] (0:37)} The first network we added is a multilayer perceptron, or MLP. It takes Friday's 21 features, passes them through sixteen ReLU units and produces one score per stock. Why include an MLP? It can learn nonlinear relationships, like whether momentum matters more when volatility is low. And there's already some history in that snapshot. Four-week momentum, for example, summarizes a month of returns. So what does a sequence model get to see that the MLP misses?}
+\end{frame}
+
+\begin{frame}{The GRU reads 12 weeks in order}
+  \begin{tikzpicture}[setup canvas]
+    \setupBold{60}{145}{10.65}{Gated recurrent unit (GRU)}
+    \modelDiagram{1,889}{oiblue}{oiblue}{12 weeks $\times$ 21 features}{GRU hidden state}
+    \setupText{60}{323}{9.72}{At each step, the gates control how much past information the GRU keeps and}
+    \setupText{60}{350}{9.72}{how much the latest week changes its hidden state.}
+    \setupBold{60}{405}{10.19}{How we train both neural networks}
+    \setupText{60}{442}{9.49}{We maximize the weekly Pearson correlation (IC) across stocks between scores}
+    \setupText{60}{469}{9.49}{and realized residual returns. We use validation IC to select the epoch count,}
+    \setupText{60}{496}{9.49}{refit on all 156 weeks and average standardized scores from three random seeds.}
+  \end{tikzpicture}
+  \note{\textbf{[Hongjun] (1:00)} Imagine two stocks with the same four-week momentum today. For one, momentum has been rising. For the other, it's been fading. Our second network, the gated recurrent unit, or GRU, can see those paths. It reads twelve weekly snapshots in order. Its gates learn what to retain and what to update in its sixteen hidden units. A linear layer turns the final state into a score. Both networks learn by maximizing the weekly correlation between scores and residual returns across stocks. Validation determines when to stop. We then refit and average the standardized scores from three runs. Did that extra history help after trading costs? Hao, over to you.}
+\end{frame}
+\endgroup
