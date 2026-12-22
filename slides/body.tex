@@ -1,4 +1,4 @@
-% Four presenters, 23 main PDF pages including cover, 11 backups. See SPEAKER_PLAN.md.
+% Four presenters, 24 main PDF pages including cover, 11 backups. See SPEAKER_PLAN.md.
 % Each \note{...} is the speaker script for its frame; the (m:ss) tag is the time budget.
 % Numbers: results/, results_rose/ (ablations, risk models) and results_diagnostics/
 % (why the GRU did not help, scripts/diagnose_signal.py). Figures: make_figures.py.
@@ -56,7 +56,7 @@
 \renewcommand{\slidepresenter}{Hao Li}
 \sectiondivider{Results and significance}
   {Performance, equal weighting and uncertainty}{Hao Li}
-  {\textbf{[Hao] (0:00)} Section divider.}
+  {\textbf{[Hao]} Section divider.}
 
 % ---------------------------------------------------------------- 10. results table
 \begin{frame}{The GRU led the learned strategies after costs}
@@ -82,7 +82,12 @@
   \vspace{3pt}
   {\footnotesize Equal weight and minimum variance both beat the GRU on CAGR and Sharpe.\par}
   {\scriptsize 107 weeks. Weekly turnover. Win rate counts weeks beating cash. Market excludes trading costs.\par}
-  \note{\textbf{[Hao] (1:00)} Thanks, Hongjun. The GRU led the four learned strategies on Sharpe at 0.21. Equal weight and minimum variance both beat it.\par CAGR measures compound annual growth. Sharpe measures return above cash per unit of volatility. Sortino uses downside risk instead of total volatility. Maximum drawdown is the worst peak-to-trough loss. Calmar divides CAGR by the size of that loss. Win rate is the fraction of weeks beating cash. Turnover measures how much we trade.\par ElasticNet, Random Forest and XGBoost each contribute one third after we standardize their scores. The blend averages standardized GRU and ML scores fifty-fifty before optimization.\par Equal weight invests one percent per stock. Minimum variance sets forecasts to zero in the same optimizer. The market benchmark tracks US stocks before costs.}
+  \note{\textbf{[Hao]} Thanks, Hongjun. Let’s see how those forecasts translated into portfolio returns after trading costs.\par
+  Across 107 weeks, the GRU had the highest Sharpe among the four forecasting strategies, at 0.21. Equal weight reached 0.42 and minimum variance reached 0.35. So the answer depends on what we compare it with.\par
+  \textbf{How to read the table.} CAGR is the annual growth rate that would produce the same ending wealth. Sharpe measures return above cash per unit of volatility. Sortino counts only downside risk. Maximum drawdown is the worst fall from a prior peak. Calmar divides CAGR by the size of that fall. The GRU grew about 3.5 percent annually but lost nearly 36 percent from peak to trough. That gives a Calmar ratio of about 0.10.\par
+  Win rate is the fraction of weeks beating cash. It ignores the size of wins and losses. Turnover measures how much of the portfolio we trade each week.\par
+  \textbf{What we combined.} ElasticNet, Random Forest and XGBoost each get one third after we standardize their scores. The blend averages the standardized GRU and ensemble scores fifty-fifty before optimization.\par
+  \textbf{The benchmarks.} Equal weight puts one percent in each stock. Minimum variance uses the same optimizer with forecasts set to zero. The broad market provides a reference outside our 100 stocks and excludes trading costs.}
 \end{frame}
 
 % ---------------------------------------------------------------- 11. costs and benchmarks
@@ -111,7 +116,10 @@
     Min variance & Do forecasts improve the same optimizer? & 7.1\% \\
     Market & How do we compare with the broader market? & 17.5\% \\
   \end{tabular*}
-  \note{\textbf{[Hao] (0:30)} Weekly turnover adds purchases and sales as a share of portfolio value. Selling five percent and buying five percent gives ten percent turnover. At ten basis points per dollar traded, that costs one basis point.\par The GRU traded least. Lower costs explain most of its lead over the MLP. It also beat traditional ML and the blend before costs.}
+  \note{\textbf{[Hao]} How much of the GRU’s lead over the MLP came from trading less?\par
+  Before trading costs, their annual growth rates were 4.40 and 4.28 percent. After costs they were 3.46 and 2.66 percent. What changed was the cost of keeping each portfolio at its target weights.\par
+  \textbf{Why the gap widened.} The GRU traded about 16 percent a week versus 28 percent for the MLP. Costs reduced their annual growth rates by 0.94 and 1.62 percentage points respectively. That difference explains most of the GRU’s net lead. Initial purchases and final sales also incur costs, although we exclude them from average weekly turnover.\par
+  \textbf{What the other rows tell us.} The GRU also earned more before costs than traditional ML and the blend. Combining forecasts lowered gross growth and increased trading relative to the GRU alone. Would simply holding all 100 stocks have worked better?}
 \end{frame}
 
 % ---------------------------------------------------------------- 12. relative to equal weight
@@ -143,10 +151,44 @@
   \end{columns}
   \vspace{3pt}
   {\small The GRU finished with \textbf{11.7\% less wealth} than equal weight.\par}
-  \note{\textbf{[Hao] (0:35)} Both strategies had a Sharpe of 0.65 before 2020. The GRU lost less through March 23, but then gained only 44 percent versus 71 percent for equal weight.\par Recent losers had tended to bounce back. In 2020 they tended to keep lagging, and we retrained only quarterly. But the GRU’s average stock ranking correlation actually rose. Even minimum variance without forecasts gained only 45 percent in the rebound. That points to portfolio construction as well.}
+  \note{\textbf{[Hao]} \fontsize{7.4}{8.5}\selectfont It would have. Let’s look at when equal weight pulled ahead. The orange line is equal weight. Zero means the same accumulated wealth.\par
+  \textbf{Why the lines stayed close.} For the first 61 weeks, both portfolios invested in the same 100-stock universe. Their weekly returns had a correlation of 0.98. Even with different weights, they usually moved together. The GRU gained 14.3 percent and equal weight gained 15.4 percent.\par
+  \textbf{Why both Sharpe ratios were 0.65.} The GRU earned less above cash, but took less risk. Its annualized excess return was 10.6 percent with 16.2 percent volatility. Equal weight earned 11.8 percent with 18.1 percent volatility. Dividing return by risk gives almost identical ratios.\par
+  \textbf{Where minimum variance did better.} It favored combinations of stocks that reduced overall risk. It earned nearly the GRU’s excess return, 10.5 percent, with only 14.4 percent volatility. That lifted its Sharpe to 0.73. It also lost less in the crash, which explains the pink line’s jump relative to equal weight.\par
+  \textbf{When the gap opened.} From March 23 to November 23, the GRU rebounded 44 percent versus 71 percent for equal weight. Over the 46 weeks of 2020, the GRU lost 6.2 percent and equal weight gained 5.3 percent. The GRU’s average return fell below cash, turning Sharpe negative.\par
+  \textbf{Did forecasts fail?} Recent losers started lagging instead of recovering. Model weights stayed fixed from January 31 to May 1, yet average ranking correlation rose from 0.003 before 2020 to 0.041 in 2020. These noisy results cannot establish a forecasting failure. Across all 107 weeks, a hundred dollars grew to 107.25 versus 121.51, leaving the GRU 11.7 percent behind.\par
+  \textbf{Could a shorter training window help?} We kept the 12-week input sequence but cut training history from three years to one. Recent patterns then carry more weight, which could help after a market shift. In a separate full-period test, Sharpe rose from 0.182 to 0.262, but the gain was statistically inconclusive.\par}
 \end{frame}
 
-% ---------------------------------------------------------------- 13. statistics
+% ---------------------------------------------------------------- 13. non-ML benchmarks
+\begin{frame}{Why did the three benchmarks beat the GRU?}
+  \small
+  The gaps below show each benchmark’s advantage over the GRU.
+  \par\vspace{5pt}
+  \footnotesize
+  \setlength{\tabcolsep}{3pt}
+  \renewcommand{\arraystretch}{1.12}
+  \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrp{0.51\linewidth}@{}}
+    \toprule
+    Benchmark & CAGR gap & Sharpe gap & What drove the gap? \\
+    \midrule
+    Equal weight & \textbf{+6.47 pp} & +0.217 & The full basket gained 71\% in the 2020 rebound versus 44\% for the GRU. \\
+    \addlinespace[5pt]
+    Min variance & \textbf{+3.66 pp} & +0.150 & It lost less in the selloff (31\% vs. 35\%) and traded less each week (8\% vs. 16\%). \\
+    \addlinespace[5pt]
+    Market & \textbf{+14.00 pp} & +0.498 & Different stocks and weights matter. The market beat equal weight by 7.52 points. \\
+    \bottomrule
+  \end{tabular*}
+  \par\vspace{3pt}
+  {\scriptsize CAGR gaps use unrounded values in percentage points (pp). The market excludes trading costs.\par}
+  \note{\textbf{[Hao]} The rebound helps explain why equal weight won. What about the other two benchmarks?\par
+  Each gap here is the benchmark minus the GRU. Positive numbers favor the benchmark. The three comparisons help separate stock selection, risk management and the choice of investment universe.\par
+  \textbf{Equal weight.} It held every stock, while the GRU held about 53 on average. If the optimizer excluded or underweighted stocks that rebounded strongly, the GRU captured less of their gains. Starting with a hundred dollars in January, equal weight fell to 61.60 by March 23, below the GRU’s 65.18. The stronger rebound put it ahead by November, at 105.26 versus 93.80.\par
+  \textbf{Minimum variance.} Turning off forecasts left the risk model and limits unchanged. It preserved 69.45 dollars through March 23. Its 45 percent recovery was similar to the GRU’s, but it started from a larger base and finished at 100.58. It also traded half as much. Even before costs, its full-period CAGR beat the GRU’s, 7.66 versus 4.40 percent.\par
+  \textbf{The market.} Its annual growth exceeded even equal weight by 7.52 percentage points. The broader universe, different weights and absence of trading costs all change at once. We cannot assign that entire gap to one cause. How much confidence should we put in the differences we tested?}
+\end{frame}
+
+% ---------------------------------------------------------------- 14. statistics
 \begin{frame}{No difference survives the uncertainty of a two-year test}
   \begin{columns}[T]
     \begin{column}{0.66\textwidth}
@@ -159,7 +201,12 @@
       {\scriptsize 95\% paired block bootstrap, Holm-adjusted. A: model vs ML baseline. B: signal vs its own zero-alpha portfolio.}
     \end{column}
   \end{columns}
-  \note{\textbf{[Hao] (0:35)} Each dot shows an annualized mean return difference. We resampled matching eight-week blocks to preserve common shocks and adjusted the p-values for multiple tests.\par The GRU beat traditional ML by 1.7 percentage points, but the interval spans roughly minus three to plus seven. All three signals trailed minimum variance. Every 95 percent confidence interval crosses zero, so the differences remain inconclusive. Luwei will now show what changes when we vary training history and portfolio construction.}
+  \note{\textbf{[Hao]} To answer that, we need to know how much the results could vary from one sample of weeks to another.\par
+  We have 107 paired weeks. Each week we subtract one portfolio’s net return from another’s. The dots show annualized average differences. The lines show 95 percent confidence intervals. Zero means no difference in expected returns.\par
+  \textbf{How we tested it.} We resampled the same eight-week blocks for both strategies 2,000 times. Pairing preserves shared market shocks. Blocks keep neighboring weeks together. We adjusted the p-values within each group using Holm’s method to reduce false positives from multiple comparisons.\par
+  \textbf{Top three rows.} Against traditional ML, the GRU gained 1.66 percentage points per year on average. That differs from the CAGR gap because this test averages weekly differences instead of compounding returns. The interval runs from minus 3.06 to plus 7.14 points. The adjusted p-value is one. That doesn’t prove the models are equivalent. The data allow for both a loss and a gain.\par
+  \textbf{Bottom three rows.} All three forecasts trailed minimum variance. The GRU trailed by about three points, but again the interval crosses zero. The chart does not directly test equal weight or the broad market.\par
+  We found no reliable difference in these tests. That leaves open whether the model could adapt faster or the optimizer could use its scores better. Luwei will now show what changes when we vary training history and portfolio construction.}
 \end{frame}
 
 % Our additional experiments; the member-authored block below is restored verbatim.
@@ -170,7 +217,7 @@
   {Signal diagnostics and autoencoder covariance}{Yueqi Lin}
   {\textbf{[Yueqi] (0:00)} Section divider.}
 
-% ---------------------------------------------------------------- 18. our ablations
+% ---------------------------------------------------------------- 19. our ablations
 \begin{frame}[shrink=15]{Ablations: indistinguishable from a shuffled-label control}
   \centering
   \includegraphics[width=0.58\textwidth]{figures/ablation.png}
@@ -185,7 +232,7 @@
   \note{\textbf{[Yueqi] (1:00)} Thanks, Luwei. This is our ablation study, meaning we go back to our main model, change one thing at a time, and measure how well each variant performs. The main message is that the GRU shows no detectable predictive skill: it scores almost the same as a model trained on shuffled labels.\par The top blue bar is the full GRU. Grey are variants that drop a feature group or use mean squared error instead of the correlation loss, and orange is the control, which is a model trained on shuffled labels. None of the ninety-five percent intervals excludes zero. The control scores 0.015 against 0.020 for the real model, so we cannot tell our model from one that learned noise. So why did none of the variants help?}
 \end{frame}
 
-% ---------------------------------------------------------------- 19. why (diagnostics)
+% ---------------------------------------------------------------- 20. why (diagnostics)
 \begin{frame}[shrink=5]{Why memory and nonlinearity had nothing to add}
   \begin{columns}[T]
     \begin{column}{0.49\textwidth}
@@ -213,7 +260,7 @@
   \note{\textbf{[Yueqi] (1:00)} So why didn't the GRU model help much? We came up with four reasons. First, the signal is weak: the best of the original models only has a rank correlation of 0.034, which is about a tenth of a percent of next week's variance, and in the three years each model trains on, only one of the twenty-one features is significant on its own, which is the stock's market beta. So a flexible GRU model has little to amplify and mostly fits noise. Second, the history the GRU reads is already in its inputs. For example, momentum, volatility and some technical indicators are trailing windows whose ranking barely changes from one week to the next, so their signals mostly repeat. Third, five of the six strongest relationships changed sign in 2020, so fitting the past more closely did not help. Fourth, the portfolios share about eighty percent of their holdings, so it is difficult for the GRU's edge to show up as statistically significant. Now our second deep-learning component, the risk model.}
 \end{frame}
 
-% ---------------------------------------------------------------- 20. autoencoder method
+% ---------------------------------------------------------------- 21. autoencoder method
 \begin{frame}[shrink=3]{Risk model: a conditional autoencoder factor covariance}
   \centering
   \begin{tikzpicture}[node distance=0.4cm]
@@ -248,8 +295,8 @@
   \note{\textbf{[Yueqi] (0:50)} As an additional implementation, for covariance estimation, we replaced Ledoit-Wolf with a conditional autoencoder factor model. A small network maps each stock's characteristics, plus a constant, to its exposures to a few factors, with weights shared across stocks. The factors come from a linear layer on managed portfolios. The covariance is the standard factor form: exposures times factor covariance times exposures transposed, plus diagonal residual variance. We compare it with the sample covariance, Ledoit-Wolf and a PCA factor model. Our linear version, with no hidden layer, is close to a known method called instrumented PCA, or IPCA; the other version adds one hidden layer.}
 \end{frame}
 
-% ---------------------------------------------------------------- 21. autoencoder results
-\begin{frame}{Better risk forecasts, but portfolios barely notice}
+% ---------------------------------------------------------------- 22. autoencoder results
+\begin{frame}[shrink=11]{Better risk forecasts, but portfolios barely notice}
   \begin{columns}[T]
     \begin{column}{0.49\textwidth}
       \includegraphics[width=\textwidth]{figures/loglik.png}
@@ -275,7 +322,7 @@
   {Alpha signals, risk forecasts and portfolio outcomes}{Yueqi Lin}
   {\textbf{[Yueqi] (0:00)} Section divider.}
 
-% ---------------------------------------------------------------- 23. takeaways
+% ---------------------------------------------------------------- 24. takeaways
 \begin{frame}[shrink=3]{What this project shows}
   \begin{columns}[T]
     \begin{column}{0.325\textwidth}

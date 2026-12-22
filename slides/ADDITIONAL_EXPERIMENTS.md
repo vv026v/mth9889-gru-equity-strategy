@@ -1,6 +1,6 @@
 # Sources for the three additional-experiment slides
 
-These slides summarize completed exploratory experiments. No models were retrained and no new backtests were run for this presentation edit. All comparisons use the same 107 test holding periods. PDF pages 13–15 / printed pages 12/21–14/21 are provisionally assigned to Luwei.
+These slides summarize completed exploratory experiments. No models were retrained and no new backtests were run for this presentation edit. All comparisons use the same 107 test holding periods. PDF pages 15–17 / printed pages 14/23–16/23 are provisionally assigned to Luwei.
 
 ## Training history
 
