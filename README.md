@@ -89,6 +89,13 @@ verifies it, and commits the results to the branch you ran it from.
 These exploratory experiments preserve the original results and presentation:
 
 - [Combined Chinese findings and presentation guidance](docs/SENSITIVITY_FINDINGS_ZH.md).
+- [Team main walkthrough in Chinese](docs/MAIN_WALKTHROUGH_ZH.md): the team's existing
+  work at `057b532`, excluding the new sensitivity studies.
+- **Exponential training-date weights:** one- and three-year histories, uniform weights
+  versus 13- and 26-week half-lives, fixed validation and portfolio rules.
+  [Chinese findings](docs/EMA_FINDINGS_ZH.md), [full results](results_ema_training/REPORT_ZH.md),
+  [design](docs/EMA_STUDY_PLAN.md). Run `python scripts/run_ema_study.py` followed by
+  `python scripts/summarize_ema_study.py`.
 
 - **Training-history caps:** 52 / 156 / 260 matured weeks, with the same 26-week
   validation block, 12-week GRU input, seeds, alpha calibration and portfolio rule.

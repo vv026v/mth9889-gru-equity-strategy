@@ -1,0 +1,100 @@
+{
+  "test_weeks": 107,
+  "variants": 6,
+  "benchmark_paths_identical": true,
+  "uniform_controls_reproduced": [
+    {
+      "variant": "history_52w_uniform",
+      "model": "ml_ensemble",
+      "max_abs_return_difference": 5.2791104820926193e-14
+    },
+    {
+      "variant": "history_52w_uniform",
+      "model": "mlp_ens",
+      "max_abs_return_difference": 9.71445146547012e-17
+    },
+    {
+      "variant": "history_52w_uniform",
+      "model": "gru_12w_ens",
+      "max_abs_return_difference": 9.71445146547012e-17
+    },
+    {
+      "variant": "history_156w_uniform",
+      "model": "ml_ensemble",
+      "max_abs_return_difference": 3.114869473463955e-14
+    },
+    {
+      "variant": "history_156w_uniform",
+      "model": "mlp_ens",
+      "max_abs_return_difference": 9.8879238130678e-17
+    },
+    {
+      "variant": "history_156w_uniform",
+      "model": "gru_12w_ens",
+      "max_abs_return_difference": 9.8879238130678e-17
+    }
+  ],
+  "timing_audited": true,
+  "independent_checks": [
+    {
+      "variant": "history_156w_half_13w",
+      "periods": 107,
+      "refits": 9,
+      "training_rows": 63,
+      "full_investment": true,
+      "stock_cap": true,
+      "sector_cap": true,
+      "finite": true
+    },
+    {
+      "variant": "history_156w_half_26w",
+      "periods": 107,
+      "refits": 9,
+      "training_rows": 63,
+      "full_investment": true,
+      "stock_cap": true,
+      "sector_cap": true,
+      "finite": true
+    },
+    {
+      "variant": "history_156w_uniform",
+      "periods": 107,
+      "refits": 9,
+      "training_rows": 63,
+      "full_investment": true,
+      "stock_cap": true,
+      "sector_cap": true,
+      "finite": true
+    },
+    {
+      "variant": "history_52w_half_13w",
+      "periods": 107,
+      "refits": 9,
+      "training_rows": 63,
+      "full_investment": true,
+      "stock_cap": true,
+      "sector_cap": true,
+      "finite": true
+    },
+    {
+      "variant": "history_52w_half_26w",
+      "periods": 107,
+      "refits": 9,
+      "training_rows": 63,
+      "full_investment": true,
+      "stock_cap": true,
+      "sector_cap": true,
+      "finite": true
+    },
+    {
+      "variant": "history_52w_uniform",
+      "periods": 107,
+      "refits": 9,
+      "training_rows": 63,
+      "full_investment": true,
+      "stock_cap": true,
+      "sector_cap": true,
+      "finite": true
+    }
+  ]
+}

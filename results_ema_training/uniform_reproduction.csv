@@ -1,0 +1,7 @@
+variant,model,max_abs_return_difference
+history_52w_uniform,ml_ensemble,5.2791104820926193e-14
+history_52w_uniform,mlp_ens,9.71445146547012e-17
+history_52w_uniform,gru_12w_ens,9.71445146547012e-17
+history_156w_uniform,ml_ensemble,3.114869473463955e-14
+history_156w_uniform,mlp_ens,9.8879238130678e-17
+history_156w_uniform,gru_12w_ens,9.8879238130678e-17
