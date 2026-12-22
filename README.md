@@ -42,7 +42,7 @@ What the evidence says:
 
 - [Executed notebook (v2)](notebooks/systematic_equity_strategy_enhanced.ipynb)
 - [Full report (v2)](results/REPORT.md), with the v1 → v2 change table, attribution and robustness
-- [中文结果速读](results/SUMMARY_ZH.md) · [中文项目说明与答辩准备](docs/PROJECT_GUIDE_ZH.md)
+- [Results at a glance](results/SUMMARY.md) · [Project guide and defense preparation](docs/PROJECT_GUIDE.md)
 - [Assignment](docs/assignment.md) · [Original course notebook](notebooks/original_systematic_equity_strategy.ipynb)
 - [v1 reference run](results/v1_original_spec/) · [Dollar-volume robustness run](results/robustness_dollar_volume/)
 - [Data provenance and hashes](data_manifest.json)
@@ -88,26 +88,26 @@ verifies it, and commits the results to the branch you ran it from.
 
 These exploratory experiments preserve the original results and presentation:
 
-- [Combined Chinese findings and presentation guidance](docs/SENSITIVITY_FINDINGS_ZH.md).
-- [Team main walkthrough in Chinese](docs/MAIN_WALKTHROUGH_ZH.md): the team's existing
+- [Combined findings and presentation guidance](docs/SENSITIVITY_FINDINGS.md).
+- [Team main walkthrough](docs/MAIN_WALKTHROUGH.md): the team's existing
   work at `057b532`, excluding the new sensitivity studies.
 - **Training × allocation combinations:** four saved training configurations, three
   allocation rules, and matched ML/MLP/GRU comparisons.
-  [Chinese findings](docs/COMBINATION_FINDINGS_ZH.md), [all results](results_combinations/REPORT_ZH.md),
+  [Findings](docs/COMBINATION_FINDINGS.md), [all results](results_combinations/REPORT.md),
   [design](docs/COMBINATION_STUDY_PLAN.md). Run `python scripts/run_combination_study.py`
   then `python scripts/summarize_combinations.py`.
 - **Exponential training-date weights:** one- and three-year histories, uniform weights
   versus 13- and 26-week half-lives, fixed validation and portfolio rules.
-  [Chinese findings](docs/EMA_FINDINGS_ZH.md), [full results](results_ema_training/REPORT_ZH.md),
+  [Findings](docs/EMA_FINDINGS.md), [full results](results_ema_training/REPORT.md),
   [design](docs/EMA_STUDY_PLAN.md). Run `python scripts/run_ema_study.py` followed by
   `python scripts/summarize_ema_study.py`.
 
 - **Training-history caps:** 52 / 156 / 260 matured weeks, with the same 26-week
   validation block, 12-week GRU input, seeds, alpha calibration and portfolio rule.
-  [Chinese report](results_training_windows/REPORT_ZH.md).
+  [Report](results_training_windows/REPORT.md).
 - **Simple allocations:** rank-proportional and shifted-score-proportional weights
   compared with mean-variance on the same saved main signals, caps and costs.
-  [Chinese report](results_simple_allocation/REPORT_ZH.md).
+  [Report](results_simple_allocation/REPORT.md).
 - [Design and caveats](docs/WINDOW_ALLOCATION_STUDY_PLAN.md).
 
 Run `python scripts/run_sensitivity_study.py --part histories` or `--part allocations`.

@@ -527,32 +527,32 @@ prepared with AI assistance; disclose assistance according to course rules.
 def _chinese_summary(output, info, perf, a, b, primary, v1, attribution):
     p, ml, mlp, ew, mv, mkt = (perf.loc[k] for k in (primary, "ml_ensemble", "mlp_ens", "equal_weight",
                                                        "min_variance", "market_benchmark"))
-    v1_line = (f"- v1 主模型（单种子 12 周 GRU，未校准 alpha）Sharpe 为 {v1.loc['gru_12w_seed42', 'Sharpe']:.3f}。\n"
+    v1_line = (f"- v1 main model (single-seed 12-week GRU, uncalibrated alpha) has a Sharpe of {v1.loc['gru_12w_seed42', 'Sharpe']:.3f}.\n"
                if v1 is not None else "")
-    text = f"""# MTH9889 项目结果速读（v2）
+    text = f"""# MTH9889 project results at a glance (v2)
 
-题目：时序信息能否改善系统化股票策略？基于 GRU 的 alpha 预测与传统模型对比。
+Question: can temporal information improve a systematic equity strategy? GRU alpha predictions compared with traditional models.
 
-- 正式评估：{info['first_execution']} 至 {info['last_exit']}，共 {info['test_weeks']} 周，{info['refits']} 次滚动重训。
-- 主模型（3 个种子平均的 12 周 GRU）：Sharpe {p.Sharpe:.3f}，CAGR {p.CAGR:.2%}，最大回撤 {p['Max Drawdown']:.2%}。
-- ML 基线：Sharpe {ml.Sharpe:.3f}；MLP（3 种子）：Sharpe {mlp.Sharpe:.3f}。
-- 等权组合：Sharpe {ew.Sharpe:.3f}；最小方差（无 alpha）：Sharpe {mv.Sharpe:.3f}；市场：Sharpe {mkt.Sharpe:.3f}。
-- GRU 相对 ML 的年化平均收益差 {a.loc[primary, 'annual_mean_difference']:+.2%}，Holm 校正后 p = {a.loc[primary, 'holm_p_value']:.3f}。
-- GRU 相对其最小方差组合的年化平均收益差 {b.loc[primary, 'annual_mean_difference']:+.2%}，Holm 校正后 p = {b.loc[primary, 'holm_p_value']:.3f}。
+- Formal evaluation: {info['first_execution']} to {info['last_exit']}, {info['test_weeks']} weeks, {info['refits']} walk-forward refits.
+- Main model (12-week GRU averaged over 3 seeds): Sharpe {p.Sharpe:.3f}, CAGR {p.CAGR:.2%}, max drawdown {p['Max Drawdown']:.2%}.
+- ML baseline: Sharpe {ml.Sharpe:.3f}; MLP (3 seeds): Sharpe {mlp.Sharpe:.3f}.
+- Equal-weight portfolio: Sharpe {ew.Sharpe:.3f}; minimum variance (no alpha): Sharpe {mv.Sharpe:.3f}; market: Sharpe {mkt.Sharpe:.3f}.
+- Annualized mean return difference of the GRU versus ML: {a.loc[primary, 'annual_mean_difference']:+.2%}, Holm-adjusted p = {a.loc[primary, 'holm_p_value']:.3f}.
+- Annualized mean return difference of the GRU versus its minimum-variance portfolio: {b.loc[primary, 'annual_mean_difference']:+.2%}, Holm-adjusted p = {b.loc[primary, 'holm_p_value']:.3f}.
 {v1_line}
-## v2 主要改动
+## Main changes in v2
 
-1. alpha 按 Grinold–Kahn 校准（IC × 残差波动 × 标准分，IC 先验 0.05）。v1 中 1 个标准差的分数对应约 150%/年的 alpha，优化器退化为“前 50 只股票各 2%”，风险模型几乎不起作用。
-2. 新增等权（1/N）和最小方差（零 alpha）基准，与模型使用相同约束、日期和成本。
-3. ElasticNet 按验证集 IC 选择惩罚，不再出现全零系数；ML 集成改为标准化分数平均；修正 IC 为 NaN 时被算作负值的问题。
-4. 神经网络改用按日期的相关系数（IC）损失，按验证 IC 早停；主模型为 3 个种子的平均；选定 epoch 后用全部已成熟标签重训。
-5. 胜率改为“跑赢无风险利率的周数比例”；换手率只统计周度调仓（成本仍全部计入）。
+1. Alpha is calibrated as Grinold-Kahn (IC x residual volatility x z-score, with an IC prior of 0.05). In v1 a one-standard-deviation score meant about 150% a year of alpha, so the optimizer degenerated into "the top 50 stocks at 2% each" and the risk model barely mattered.
+2. Equal-weight (1/N) and minimum-variance (zero alpha) benchmarks are added, with the same constraints, dates and costs as the models.
+3. ElasticNet chooses its penalty by validation IC, so all-zero coefficients no longer occur; the ML ensemble averages standardized scores; undefined (NaN) IC values are no longer counted as negative.
+4. Neural networks use a per-date correlation (IC) loss and stop early on validation IC; the main model averages 3 seeds; after the epoch count is chosen the model is retrained on all mature labels.
+5. Win rate is now "the share of weeks beating the risk-free rate"; turnover counts only the weekly rebalancing (all costs are still charged).
 
-注意：v2 的改动是在看过 v1 测试期结果后设计的，因此 v1 与 v2 的对比不是严格的样本外检验。v2 代码与参数在运行前已提交，且只运行一次。
+Note: the v2 changes were designed after seeing the v1 test-period results, so the v1 versus v2 comparison is not a strict out-of-sample test. The v2 code and parameters were committed before the run, and the run was done once.
 
-限制：股票列表存在幸存者偏差，行业为静态分类，测试期短且包含 2020 年冲击。结果不构成可实盘的收益承诺。
+Limitations: the stock list has survivorship bias, the sectors are a static classification, and the short test period includes the 2020 shock. The results are not a promise of tradable returns.
 """
-    (output / "SUMMARY_ZH.md").write_text(text, encoding="utf-8")
+    (output / "SUMMARY.md").write_text(text, encoding="utf-8")
 
 
 def create_notebook(root, output, info):

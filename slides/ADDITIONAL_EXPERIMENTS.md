@@ -4,11 +4,11 @@ These slides summarize completed exploratory experiments. No models were retrain
 
 ## Training history
 
-- Source: `../results_combinations/all_in_one.csv`, original-optimizer rows for 1/3/5 years; detailed design and tests in `../results_training_windows/REPORT_ZH.md`.
+- Source: `../results_combinations/all_in_one.csv`, original-optimizer rows for 1/3/5 years; detailed design and tests in `../results_training_windows/REPORT.md`.
 - All histories were rerun in one environment. The local 3-year GRU Sharpe is 0.182, whereas the saved main value is 0.205. The latter is not the training-history control.
 - 52/156/260 mature-label windows include the fixed 26-week validation period and purge. The initial 1-year training split is only 25 weeks; the 5-year window initially has 251 usable weeks. GRU sequence length remains 12 weeks.
 - The slide omits EMA and directly tests the 1-year versus 3-year improvement. Sharpe difference +0.0800 has a 95% interval [−0.0203, +0.2644]. Rank IC difference +0.02185 has a 95% interval [−0.00048, +0.04294], raw p=0.05147 and Holm p=0.10295. Neither is confirmed at 5%.
-- Updated paired tests: `../results_training_windows/history_difference_tests.csv` and `HISTORY_DIFFERENCE_TESTS_ZH.md`; reproducible with `../scripts/test_training_history_differences.py`. The script recomputes weekly Rank IC from saved predictions and exactly reproduces the original mean-return and Sharpe intervals. It uses 8-week circular blocks, 2,000 draws, seed 42. Holm applies separately to IC and mean returns, across two GRU contrasts (1/5 years against 3 years); four ML/MLP comparisons form a secondary family. Sharpe has a direct confidence interval; the mean-return p-value is not a Sharpe p-value.
+- Updated paired tests: `../results_training_windows/history_difference_tests.csv` and `HISTORY_DIFFERENCE_TESTS.md`; reproducible with `../scripts/test_training_history_differences.py`. The script recomputes weekly Rank IC from saved predictions and exactly reproduces the original mean-return and Sharpe intervals. It uses 8-week circular blocks, 2,000 draws, seed 42. Holm applies separately to IC and mean returns, across two GRU contrasts (1/5 years against 3 years); four ML/MLP comparisons form a secondary family. Sharpe has a direct confidence interval; the mean-return p-value is not a Sharpe p-value.
 - One-year versus three-year GRU annual mean-return difference is +2.12 percentage points, 95% interval [−0.71, +5.10], Holm p≈0.324. No established monotonic recency benefit or model-by-history interaction.
 
 ## Portfolio construction
@@ -24,7 +24,7 @@ These slides summarize completed exploratory experiments. No models were retrain
 
 - Performance: `../results_combinations/all_in_one.csv` and `../results_combinations/vs_fixed_baselines.csv`, setting `1y_uniform`, allocation `rank_proportional`, baseline `equal_weight`.
 - Net annual mean-return difference +0.66 percentage points; individual 95% interval [−3.38, +4.56] points; Holm p=1.00 within 12 GRU configurations versus equal weight. Bootstrap: 8-week blocks, 2,000 draws. The interval is not a CAGR difference and is not a simultaneous interval.
-- The archived diagnostic rows are in `data/additional_holdings.csv`. They were copied from the completed local holdings study: `mth9889-holdings-diagnostic/holdings_comparison.csv` and `sector_only_metrics.csv`. The narrative is also in `../docs/experiment_explanation/实验与结论说明.md`.
+- The archived diagnostic rows are in `data/additional_holdings.csv`. They were copied from the completed local holdings study: `mth9889-holdings-diagnostic/holdings_comparison.csv` and `sector_only_metrics.csv`. The narrative is also in `../docs/experiment_explanation/EXPERIMENT_AND_CONCLUSIONS.md`.
 - Weight overlap = sum of minimum weights; it is not the fraction of return explained. Rank-proportional allocation mechanically has high overlap with equal weight.
 - The sector-only control preserves GRU sector weights and equal-weights within each sector. Its Sharpe is 0.442, versus 0.437 for the GRU; their difference is not significant. This checks within-sector tilts, not the value of sector selection.
 - The configuration was selected after looking at this test period. Multiple-comparison correction within a reported family does not remove selection across repeated research rounds.

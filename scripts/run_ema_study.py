@@ -159,21 +159,21 @@ def run(cfg, out):
     fig.suptitle("GRU: history length and exponential training weights")
     fig.tight_layout(); fig.savefig(out / "ema_comparison.png", dpi=180); plt.close(fig)
     columns = ["history_weeks", "weighting", "strategy", "mean_rank_ic", "CAGR", "Sharpe", "Max Drawdown", "Avg Turnover"]
-    report = "# 时间指数加权训练实验\n\n"
-    report += "仅训练样本按日期指数加权；验证、测试评分保持等权。预测信号未做EMA平滑，股票持仓仍用原优化器。\n\n"
-    report += "固定1/3年窗口 × uniform/26周半衰期/13周半衰期；每组3个神经网络种子，107测试周（完整运行）。\n"
-    report += "其余设置和限制见 [实验设计](../docs/EMA_STUDY_PLAN.md)。\n\n## IC与交易结果\n\n"
-    report += format_perf(table[columns]) + "\n\n## 加权相对同窗口不加权\n\n"
+    report = "# Time-exponential weighting of training samples\n\n"
+    report += "Only training samples are exponentially weighted by date; validation and test scoring stay equally weighted. The prediction signal is not EMA-smoothed, and the stock holdings still use the original optimizer.\n\n"
+    report += "Fixed 1/3-year windows x uniform / 26-week half-life / 13-week half-life; 3 neural-network seeds per setting, 107 test weeks (full run).\n"
+    report += "For the other settings and limitations see the [experiment design](../docs/EMA_STUDY_PLAN.md).\n\n## IC and trading results\n\n"
+    report += format_perf(table[columns]) + "\n\n## Weighted vs uniform with the same window\n\n"
     report += comparisons[["variant", "model", "mean_ic_difference", "ic_ci_low", "ic_ci_high", "ic_holm_p",
                             "annual_mean_difference", "mean_ci_low", "mean_ci_high", "mean_holm_p"]].to_markdown(index=False, floatfmt=".4f")
-    report += "\n\n平均收益差为周均差×52，不是CAGR差。均值和IC分别做族内Holm校正；GRU各4项，ML/MLP各共8项。"
-    report += "Sharpe差及区间见 comparisons_vs_uniform.csv；股票等权比较见 comparisons_vs_equal_weight.csv。\n\n"
-    report += "## 2020前后\n\n" + format_perf(subs[subs.strategy == "gru_12w_ens"][["variant", "period", "CAGR", "Sharpe", "Weeks"]])
-    report += "\n\n## 解读边界\n\nIC和组合收益可能不一致；加权可能适应近期，也可能减少有效样本、放大噪声。"
-    report += "这组实验不按测试表现调半衰期；所有结果来自同一已知测试期，不能视作新的样本外确认。"
-    report += "神经网络按训练日期加权，传统ML按股票-日期样本加权；原始数据有效股票数变化时两者计量单位略有不同。\n\n"
+    report += "\n\nThe mean return difference is the weekly mean difference x 52, not a CAGR difference. The mean and the IC each get a within-family Holm correction; 4 comparisons for the GRU and 8 in total for ML/MLP."
+    report += "Sharpe differences and intervals are in comparisons_vs_uniform.csv; comparisons against stock equal weight are in comparisons_vs_equal_weight.csv.\n\n"
+    report += "## Before and after 2020\n\n" + format_perf(subs[subs.strategy == "gru_12w_ens"][["variant", "period", "CAGR", "Sharpe", "Weeks"]])
+    report += "\n\n## Limits of interpretation\n\nIC and portfolio return may disagree; weighting may adapt to the recent period, but it may also shrink the effective sample and amplify noise."
+    report += "The half-lives were not tuned on test performance; all results come from the same already-seen test period and cannot be treated as new out-of-sample confirmation."
+    report += "Neural networks weight by training date, while traditional ML weights by stock-date sample; when the number of valid stocks changes, the units differ slightly.\n\n"
     report += "![GRU comparison](ema_comparison.png)\n"
-    (out / "REPORT_ZH.md").write_text(report)
+    (out / "REPORT.md").write_text(report)
     (out / "validation_summary.json").write_text(json.dumps(dict(test_weeks=len(ids), variants=len(bts),
         benchmark_paths_identical=True, uniform_controls_reproduced=control, timing_audited=True), indent=2))
     print(table[columns].to_string(index=False), flush=True)

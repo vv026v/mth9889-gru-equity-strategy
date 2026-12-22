@@ -208,44 +208,44 @@ def run_histories(panel, ids, cfg, out):
     pd.DataFrame(checks).to_csv(out/"three_year_vs_saved_main.csv",index=False)
     figure_history(allperf,subs,out)
     selected=allperf[allperf.strategy.isin(PRIMARY+["equal_weight","min_variance"])].sort_values(["strategy","history_weeks"])
-    report=f"""# 1 / 3 / 5 年训练历史实验（vv_tmp）
+    report=f"""# 1 / 3 / 5-year training-history experiment (vv_tmp)
 
-基于 main `{BASE[:7]}`；全部窗口在同一机器重新训练。已知测试期上的探索性敏感性实验，不是新样本确认。
+Based on main `{BASE[:7]}`; all windows retrained on the same machine. An exploratory sensitivity experiment on a test period already seen, not confirmation on new samples.
 
-## 口径
+## Setup
 
-52 / 156 / 260 是包含验证的成熟标签窗口上限；固定 26 周验证、原有 purge，初次训练分别为 25 / 129 / 通常233 周，选轮数后对全窗口重训。
-五年组首次只有251周（保留原项目2014年起点），之后260周。12周GRU输入、三种子、每13周重训、107测试持有期保持一致。
-alpha 缩放统一使用156周历史残差尺度，协方差仍52周；避免把训练量与仓位尺度同时改变。所有组合满仓多头、单股2%、行业25%、10bps成本。
+52 / 156 / 260 are the upper limits of the mature-label window including validation; the validation is a fixed 26 weeks with the original purge, and the first training fit uses 25 / 129 / typically 233 weeks respectively; after choosing the number of epochs the model is retrained on the whole window.
+The 5-year group has only 251 weeks at first (keeping the original project's 2014 start) and 260 weeks afterwards. The 12-week GRU input, 3 seeds, 13-week refits and 107 test holding periods stay the same.
+The alpha scale uses the 156-week historical residual scale throughout and the covariance stays at 52 weeks, so that training volume and position scale are not changed together. All portfolios are fully invested, long-only, with a 2% stock cap, a 25% sector cap and 10 bps costs.
 
-## 完整样本
+## Full sample
 
 {format_perf(selected[["history_weeks","strategy","CAGR","Sharpe","Max Drawdown","Avg Turnover","Annual Volatility"]])}
 
-## 相对三年组：同模型的训练窗口对照
+## Versus the 3-year group: training-window control within each model
 
 {format_significance(sig)}
 
-区间为平均周收益差乘52的逐项95%区间，不是CAGR差。GRU的两项均值差检验单独构成Holm族；MLP/ML四项为次要族。
-Sharpe差区间另存CSV。不能仅按最高Sharpe选择一个窗口就声称发现了优势。
+The intervals are item-by-item 95% intervals of the mean weekly return difference times 52, not CAGR differences. The two GRU mean-difference tests form their own Holm family; the four MLP/ML tests form a secondary family.
+Sharpe-difference intervals are saved in a CSV. One window must not be declared an advantage just because it has the highest Sharpe.
 
-## 2020 分段（探索性）
+## 2020 split (exploratory)
 
 {format_perf(subs[subs.strategy.isin(["gru_12w_ens","ml_ensemble","equal_weight"])][["history_weeks","period","strategy","Sharpe","CAGR","Weeks"]].sort_values(["strategy","period","history_weeks"]))}
 
-时间段按信号日期划分，2020是测试期内部分年份。子样本较短，不作事后挑选窗口的依据。
+Periods are split by signal date, and 2020 is part of the test period. The subsamples are short and must not be used to pick a window after the fact.
 
-## 核对与局限
+## Checks and limitations
 
-等权、最小方差和市场收益在三组间逐周一致（断言检查）。所有标签成熟及purge日期通过审计；完整记录见history_window_audit.csv。
-环境版本见environment.json；与保存main结果的数值差见three_year_vs_saved_main.csv。同平台三年重跑是统计对照，跨平台差异不归因于历史长度。
-一年窗口固定半年验证，初次拟合样本较少，是该设计取舍；多种子不是额外独立市场样本；幸存者偏差、同一测试期反复分析等限制仍在。
+Equal weight, minimum variance and market returns agree week by week across the three groups (assertion check). All label-maturity and purge dates pass the audit; the full record is in history_window_audit.csv.
+Environment versions are in environment.json; numerical differences against the saved main results are in three_year_vs_saved_main.csv. The same-platform 3-year rerun is the statistical control; cross-platform differences are not attributed to history length.
+The 1-year window keeps a fixed half-year validation and has few initial fitting samples, a design trade-off; multiple seeds are not extra independent market samples; survivorship bias and repeated analysis of the same test period remain limitations.
 
 ![Training windows](training_windows.png)
 
-复现：`python scripts/run_sensitivity_study.py --part histories`。主线results和幻灯片未更改。
+Reproduce with `python scripts/run_sensitivity_study.py --part histories`. The main results and slides are unchanged.
 """
-    (out/"REPORT_ZH.md").write_text(report)
+    (out/"REPORT.md").write_text(report)
     print(selected[["history_weeks","strategy","CAGR","Sharpe"]].to_string(index=False),flush=True)
 
 
@@ -325,46 +325,46 @@ def run_allocations(panel,ids,cfg,out):
     ax[0].set_ylabel("Net Sharpe");ax[1].set_ylabel("Average weekly turnover (%)")
     fig.suptitle("Same main signals, same caps and costs, different allocation rules")
     fig.tight_layout();fig.savefig(out/"allocation_comparison.png",dpi=180);plt.close(fig)
-    report=f"""# 更简单的配仓规则实验（vv_tmp）
+    report=f"""# Simpler allocation rules experiment (vv_tmp)
 
-基于main `{BASE[:7]}` 的保存分数，未重新训练，也没有从新训练窗口中挑最好模型。
+Based on the saved scores of main `{BASE[:7]}`; nothing was retrained, and no best model was picked from the new training windows.
 
-## 规则
+## Rules
 
-- mean_variance：原均值—方差及L2惩罚。
-- rank_proportional：每周从低到高排为1到N，按排名比例分配；并列取平均排名。
-- shifted_score_proportional：使用原组合代码的标准化、±3截断分数，平移+3.01后按比例分配。
-- 两种简单规则均用比例水位分配满足满仓、单股2%、行业25%，不使用协方差目标或期望alpha尺度。
-- 所有策略保持相同股票、时点、10bps成本和漂移换手口径，建仓清仓仍收费。等权与零alpha最小方差作为共同基准。
+- mean_variance: the original mean-variance rule with the L2 penalty.
+- rank_proportional: each week stocks are ranked from 1 to N from low to high and weighted in proportion to rank; ties take the average rank.
+- shifted_score_proportional: the standardized, clipped (+/-3) score from the original portfolio code, shifted by +3.01 and weighted proportionally.
+- Both simple rules use proportional water-filling to meet full investment, the 2% stock cap and the 25% sector cap, and use neither a covariance objective nor an expected-alpha scale.
+- All strategies keep the same stocks, dates, 10 bps costs and drifted-turnover accounting, and the initial build and final liquidation are still charged. Equal weight and zero-alpha minimum variance are the common benchmarks.
 
-## 结果
+## Results
 
 {format_perf(shown[["allocation","strategy","CAGR","Sharpe","Max Drawdown","Avg Turnover","Names Held","EqualWeight Overlap"]])}
 
-## 相对原配仓规则的成对比较
+## Paired comparison against the original allocation rule
 
 {format_significance(sig)}
 
-GRU的两项配仓比较构成主要Holm族；MLP和ML的四项为次要族。平均收益差区间是逐项区间，Sharpe差区间另见CSV。
-对等权和零alpha组合的检验见significance_vs_benchmarks.csv，按每个基准对全部模型×规则校正。
+The two GRU allocation comparisons form the primary Holm family; the four MLP and ML comparisons form a secondary family. The mean-return difference intervals are item-by-item intervals; Sharpe-difference intervals are in the CSV.
+Tests against equal weight and the zero-alpha portfolio are in significance_vs_benchmarks.csv, corrected for each benchmark across all models x rules.
 
-## 怎样理解
+## How to read it
 
-同一分数的IC完全不变，变化来自分数到权重的转换。简单配仓通常更接近等权、持股更多；若表现改善，不能直接归因于预测能力增强。
-同时检查EqualWeight Overlap、换手和相对等权的收益差；若只是更接近等权，可能主要减少了原有集中风险与交易成本。
-比较同时移除了原来的协方差优化和alpha尺度，不是单一风险厌恶系数的纯效应。
-这仍是同一已知测试期的探索性实验，不能按最高Sharpe事后宣布新规则最优。
+The IC of the same scores is exactly unchanged; the change comes from the conversion of scores to weights. Simple allocation is usually closer to equal weight and holds more stocks; if performance improves, it cannot be attributed directly to stronger predictive ability.
+Also check the equal-weight overlap, turnover and the return difference against equal weight; if it is only closer to equal weight, it may mainly have reduced the original concentration risk and trading cost.
+The comparison removes the original covariance optimization and the alpha scale together; it is not the pure effect of a single risk-aversion coefficient.
+This is still an exploratory experiment on the same known test period; the new rule must not be declared best after the fact just because it has the highest Sharpe.
 
-## 验证
+## Validation
 
-原优化器重交易与main逐周收益差小于1e-5；实际差见baseline_reproduction.csv。三套规则的等权、最小方差及市场逐周收益完全一致。
-股票与行业约束、满仓、时间排序均检查；环境见environment.json。
+Re-trading with the original optimizer matches the main weekly returns to within 1e-5; the actual difference is in baseline_reproduction.csv. Equal weight, minimum variance and market weekly returns are identical across the three rule sets.
+Stock and sector constraints, full investment and time ordering were all checked; the environment is in environment.json.
 
 ![Allocation](allocation_comparison.png)
 
-复现：`python scripts/run_sensitivity_study.py --part allocations`。主线results和幻灯片未更改。
+Reproduce with `python scripts/run_sensitivity_study.py --part allocations`. The main results and slides are unchanged.
 """
-    (out/"REPORT_ZH.md").write_text(report)
+    (out/"REPORT.md").write_text(report)
     print(shown[["allocation","strategy","CAGR","Sharpe"]].to_string(index=False),flush=True)
 
 

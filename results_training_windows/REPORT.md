@@ -1,14 +1,14 @@
-# 1 / 3 / 5 年训练历史实验（vv_tmp）
+# 1 / 3 / 5-year training-history experiment (vv_tmp)
 
-基于 main `057b532`；全部窗口在同一机器重新训练。已知测试期上的探索性敏感性实验，不是新样本确认。
+Based on main `057b532`; all windows retrained on the same machine. An exploratory sensitivity experiment on a test period already seen, not confirmation on new samples.
 
-## 口径
+## Setup
 
-52 / 156 / 260 是包含验证的成熟标签窗口上限；固定 26 周验证、原有 purge，初次训练分别为 25 / 129 / 通常233 周，选轮数后对全窗口重训。
-五年组首次只有251周（保留原项目2014年起点），之后260周。12周GRU输入、三种子、每13周重训、107测试持有期保持一致。
-alpha 缩放统一使用156周历史残差尺度，协方差仍52周；避免把训练量与仓位尺度同时改变。所有组合满仓多头、单股2%、行业25%、10bps成本。
+52 / 156 / 260 are the upper limits of the mature-label window including validation; the validation is a fixed 26 weeks with the original purge, and the first training fit uses 25 / 129 / typically 233 weeks respectively; after choosing the number of epochs the model is retrained on the whole window.
+The 5-year group has only 251 weeks at first (keeping the original project's 2014 start) and 260 weeks afterwards. The 12-week GRU input, 3 seeds, 13-week refits and 107 test holding periods stay the same.
+The alpha scale uses the 156-week historical residual scale throughout and the covariance stays at 52 weeks, so that training volume and position scale are not changed together. All portfolios are fully invested, long-only, with a 2% stock cap, a 25% sector cap and 10 bps costs.
 
-## 完整样本
+## Full sample
 
 |   history_weeks | strategy     | CAGR   |   Sharpe | Max Drawdown   | Avg Turnover   | Annual Volatility   |
 |----------------:|:-------------|:-------|---------:|:---------------|:---------------|:--------------------|
@@ -28,7 +28,7 @@ alpha 缩放统一使用156周历史残差尺度，协方差仍52周；避免把
 |             156 | mlp_ens      | 3.21%  |    0.197 | -37.50%        | 27.12%         | 25.08%              |
 |             260 | mlp_ens      | 4.55%  |    0.248 | -34.44%        | 26.38%         | 23.85%              |
 
-## 相对三年组：同模型的训练窗口对照
+## Versus the 3-year group: training-window control within each model
 
 | model       |   strategy | annual_mean_difference   | mean_ci_low   | mean_ci_high   |   holm_p_value |
 |:------------|-----------:|:-------------------------|:--------------|:---------------|---------------:|
@@ -39,10 +39,10 @@ alpha 缩放统一使用156周历史残差尺度，协方差仍52周；避免把
 | gru_12w_ens |         52 | +2.12 pp                 | -0.71 pp      | +5.10 pp       |          0.324 |
 | gru_12w_ens |        260 | +1.87 pp                 | -2.32 pp      | +6.80 pp       |          0.424 |
 
-区间为平均周收益差乘52的逐项95%区间，不是CAGR差。GRU的两项均值差检验单独构成Holm族；MLP/ML四项为次要族。
-Sharpe差区间另存CSV。不能仅按最高Sharpe选择一个窗口就声称发现了优势。
+The intervals are item-by-item 95% intervals of the mean weekly return difference times 52, not CAGR differences. The two GRU mean-difference tests form their own Holm family; the four MLP/ML tests form a secondary family.
+Sharpe-difference intervals are saved in a CSV. One window must not be declared an advantage just because it has the highest Sharpe.
 
-## 2020 分段（探索性）
+## 2020 split (exploratory)
 
 |   history_weeks | period      | strategy     |   Sharpe | CAGR    |   Weeks |
 |----------------:|:------------|:-------------|---------:|:--------|--------:|
@@ -65,14 +65,14 @@ Sharpe差区间另存CSV。不能仅按最高Sharpe选择一个窗口就声称�
 |             156 | before_2020 | ml_ensemble  |    0.613 | 11.39%  |      61 |
 |             260 | before_2020 | ml_ensemble  |    0.571 | 10.37%  |      61 |
 
-时间段按信号日期划分，2020是测试期内部分年份。子样本较短，不作事后挑选窗口的依据。
+Periods are split by signal date, and 2020 is part of the test period. The subsamples are short and must not be used to pick a window after the fact.
 
-## 核对与局限
+## Checks and limitations
 
-等权、最小方差和市场收益在三组间逐周一致（断言检查）。所有标签成熟及purge日期通过审计；完整记录见history_window_audit.csv。
-环境版本见environment.json；与保存main结果的数值差见three_year_vs_saved_main.csv。同平台三年重跑是统计对照，跨平台差异不归因于历史长度。
-一年窗口固定半年验证，初次拟合样本较少，是该设计取舍；多种子不是额外独立市场样本；幸存者偏差、同一测试期反复分析等限制仍在。
+Equal weight, minimum variance and market returns agree week by week across the three groups (assertion check). All label-maturity and purge dates pass the audit; the full record is in history_window_audit.csv.
+Environment versions are in environment.json; numerical differences against the saved main results are in three_year_vs_saved_main.csv. The same-platform 3-year rerun is the statistical control; cross-platform differences are not attributed to history length.
+The 1-year window keeps a fixed half-year validation and has few initial fitting samples, a design trade-off; multiple seeds are not extra independent market samples; survivorship bias and repeated analysis of the same test period remain limitations.
 
 ![Training windows](training_windows.png)
 
-复现：`python scripts/run_sensitivity_study.py --part histories`。主线results和幻灯片未更改。
+Reproduce with `python scripts/run_sensitivity_study.py --part histories`. The main results and slides are unchanged.

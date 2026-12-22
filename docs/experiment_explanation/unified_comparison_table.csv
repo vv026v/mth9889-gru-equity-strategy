@@ -1,0 +1,18 @@
+Model,Training setting,Original optimizer CAGR / Sharpe,Rank allocation CAGR / Sharpe,Score allocation CAGR / Sharpe
+ML,main original 3-year,1.39% / 0.131,9.68% / 0.412,10.23% / 0.430
+ML,1 year unweighted,0.88% / 0.113,10.28% / 0.427,10.16% / 0.426
+ML,3 years unweighted,1.15% / 0.121,9.06% / 0.393,9.82% / 0.417
+ML,5 years unweighted,4.25% / 0.236,9.49% / 0.415,9.99% / 0.429
+ML,3 years EMA 26 weeks,1.97% / 0.151,9.40% / 0.403,9.18% / 0.397
+MLP,main original 3-year,2.66% / 0.176,9.14% / 0.398,9.67% / 0.415
+MLP,1 year unweighted,2.41% / 0.169,8.57% / 0.378,9.30% / 0.401
+MLP,3 years unweighted,3.21% / 0.197,8.95% / 0.392,9.55% / 0.411
+MLP,5 years unweighted,4.55% / 0.248,8.54% / 0.388,9.60% / 0.419
+MLP,3 years EMA 26 weeks,1.54% / 0.135,8.40% / 0.372,9.24% / 0.399
+GRU,main original 3-year,3.46% / 0.205,10.17% / 0.432,10.17% / 0.431
+GRU,1 year unweighted,4.93% / 0.262,10.46% / 0.437,10.27% / 0.432
+GRU,3 years unweighted,2.86% / 0.182,9.91% / 0.423,9.95% / 0.423
+GRU,5 years unweighted,5.05% / 0.267,9.46% / 0.417,9.99% / 0.431
+GRU,3 years EMA 26 weeks,1.46% / 0.137,8.69% / 0.379,9.42% / 0.403
+Equal weight,common benchmark,9.93% / 0.422,9.93% / 0.422,9.93% / 0.422
+Minimum variance,zero-alpha benchmark,7.11% / 0.355,—,—

@@ -27,10 +27,10 @@ SETTINGS = {
     "5y_uniform": "results_training_windows/history_260w",
     "3y_half26w": "results_ema_training/history_156w_half_26w",
 }
-SETTING_ZH = {"1y_uniform": "1年不加权", "3y_uniform": "3年不加权",
-              "5y_uniform": "5年不加权", "3y_half26w": "3年/半年半衰期"}
-RULE_ZH = {"mean_variance": "原优化器", "rank_proportional": "排名配仓",
-           "shifted_score_proportional": "分数配仓"}
+SETTING_EN = {"1y_uniform": "1 year, uniform", "3y_uniform": "3 years, uniform",
+              "5y_uniform": "5 years, uniform", "3y_half26w": "3 years, 26-week half-life"}
+RULE_EN = {"mean_variance": "Original optimizer", "rank_proportional": "Rank allocation",
+           "shifted_score_proportional": "Score allocation"}
 
 
 def series(bt, model):
@@ -176,41 +176,41 @@ def main():
 def report(primary, perf, winners, fixed, matched, allocation_tests, training_tests, sub, out):
     def display(frame):
         t = frame.copy()
-        if "setting" in t: t["setting"] = t.setting.map(SETTING_ZH)
-        if "allocation" in t: t["allocation"] = t.allocation.map(RULE_ZH)
+        if "setting" in t: t["setting"] = t.setting.map(SETTING_EN)
+        if "allocation" in t: t["allocation"] = t.allocation.map(RULE_EN)
         if "strategy" in t: t["strategy"] = t.strategy.map(LABELS)
         return format_perf(t)
     cols = ["setting", "allocation", "mean_rank_ic", "CAGR", "Sharpe", "Max Drawdown", "Avg Turnover", "EqualWeight Overlap"]
-    text = "**训练设置与配仓交叉实验：结果与解读**\n\n"
-    text += "同一107周测试期，4种训练设置×3种配仓×ML/MLP/GRU，共36个学习策略。只重新配仓，预测未重训。设置参考了此前结果，因此是探索性组合测试，不能当作新样本确认。\n\n"
-    text += "1年不加权代表此前IC最好；5年不加权代表此前GRU Sharpe略高；3年半年半衰期检验IC提高但收益下降；3年不加权作同环境对照。原优化器、排名配仓、分数平移配仓都保留满仓、单股2%、行业25%、10bps成本。\n\n"
-    text += "**全部12个GRU组合**\n\n" + display(primary[cols])
-    text += "\n\n**ML、MLP也获得同样的配置机会**\n\n"
+    text = "**Training setting x allocation cross experiment: results and interpretation**\n\n"
+    text += "Same 107-week test period; 4 training settings x 3 allocation rules x ML/MLP/GRU, 36 learned strategies in total. Only the allocation is redone; predictions are not retrained. The settings were informed by earlier results, so this is an exploratory combination test, not confirmation on new data.\n\n"
+    text += "1-year uniform represents the earlier best IC; 5-year uniform the earlier slightly higher GRU Sharpe; 3-year with a 26-week half-life tests higher IC with lower returns; 3-year uniform is the same-environment control. The original optimizer, rank allocation and shifted-score allocation all keep full investment, a 2% single-stock cap, a 25% sector cap and 10 bps costs.\n\n"
+    text += "**All 12 GRU combinations**\n\n" + display(primary[cols])
+    text += "\n\n**ML and MLP get the same configuration choices**\n\n"
     text += display(perf[perf.strategy.isin(["ml_ensemble", "mlp_ens"])][["setting", "allocation", "strategy", "mean_rank_ic", "CAGR", "Sharpe", "Max Drawdown", "Avg Turnover"]])
-    text += "\n\n**各模型最高Sharpe配置，仅作事后描述**\n\n"
+    text += "\n\n**Highest-Sharpe configuration per model, descriptive only (chosen after the fact)**\n\n"
     text += display(winners[["strategy", "setting", "allocation", "CAGR", "Sharpe", "Max Drawdown", "Avg Turnover"]])
-    text += "\n\n等权：Sharpe 0.422、CAGR 9.93%；零alpha最小方差：Sharpe 0.355、CAGR 7.11%。团队main固定ML/MLP Sharpe为0.131/0.176，额外同平台3年对照为0.121/0.197，不能把环境差异算成训练收益。\n\n"
-    text += "**每个GRU组合与固定基准比较**\n\n"
+    text += "\n\nEqual weight: Sharpe 0.422, CAGR 9.93%; zero-alpha minimum variance: Sharpe 0.355, CAGR 7.11%. The team main run has ML/MLP Sharpe 0.131/0.176; the extra same-platform 3-year control gives 0.121/0.197, so environment differences must not be counted as training gains.\n\n"
+    text += "**Each GRU combination vs fixed benchmarks**\n\n"
     text += fixed[["setting", "allocation", "baseline", "annual_mean_difference", "mean_ci_low", "mean_ci_high", "holm_p_value"]].to_markdown(index=False, floatfmt=".4f")
-    text += "\n\n均值差及区间为年化小数，0.01=1个百分点，不是CAGR之差。每个固定基准12项Holm；同时报主线保存基准与本机重训基准。\n\n"
-    text += "**同训练、同配仓的GRU vs ML/MLP**\n\n"
+    text += "\n\nMean differences and intervals are annualized decimals (0.01 = 1 percentage point), not CAGR differences. Holm over 12 comparisons per fixed benchmark; both the saved main-run benchmark and the locally retrained benchmark are reported.\n\n"
+    text += "**GRU vs ML/MLP with the same training and allocation**\n\n"
     text += matched[["setting", "allocation", "baseline", "annual_mean_difference", "mean_ci_low", "mean_ci_high", "holm_p_value"]].to_markdown(index=False, floatfmt=".4f")
-    text += "\n\n这24项一起Holm校正，用来区分GRU优势与共同的配仓改进。\n\n"
-    text += "**配仓效应：同一GRU预测相对原优化器**\n\n"
+    text += "\n\nThese 24 comparisons are Holm-adjusted together, to separate the GRU advantage from the shared allocation improvement.\n\n"
+    text += "**Allocation effect: the same GRU predictions vs the original optimizer**\n\n"
     text += allocation_tests[["setting", "allocation", "annual_mean_difference", "mean_ci_low", "mean_ci_high", "holm_p_value"]].to_markdown(index=False, floatfmt=".4f")
-    text += "\n\n**训练效应：同配仓下相对3年不加权GRU**\n\n"
+    text += "\n\n**Training effect: vs the 3-year uniform GRU under the same allocation**\n\n"
     text += training_tests[["setting", "allocation", "annual_mean_difference", "mean_ci_low", "mean_ci_high", "holm_p_value"]].to_markdown(index=False, floatfmt=".4f")
-    text += "\n\n配仓效应8项、训练效应9项分别Holm；采用8周block bootstrap、2000次。Sharpe差区间在对应CSV中。校正不能消除这组设置来自已有测试结果的选择偏差。\n\n"
+    text += "\n\nHolm is applied separately to the 8 allocation effects and the 9 training effects, with an 8-week block bootstrap and 2,000 draws. Sharpe-difference intervals are in the corresponding CSV. Correction cannot remove the selection bias from choosing these settings after seeing test results.\n\n"
     best = primary.loc[primary.Sharpe.idxmax()]
-    text += f"**如何讲结论**\n\n本次GRU最高Sharpe组合是{SETTING_ZH[best.setting]}＋{RULE_ZH[best.allocation]}：Sharpe {best.Sharpe:.3f}，CAGR {best.CAGR:.2%}，最大回撤 {best['Max Drawdown']:.2%}。这只是12组中的最高点估计。\n\n"
+    text += f"**How to present the conclusion**\n\nThe highest-Sharpe GRU combination is {SETTING_EN[best.setting]} + {RULE_EN[best.allocation]}: Sharpe {best.Sharpe:.3f}, CAGR {best.CAGR:.2%}, max drawdown {best['Max Drawdown']:.2%}. This is only the highest point estimate among 12.\n\n"
     equal = fixed[fixed.baseline == "equal_weight"]
-    text += f"12个GRU中，Sharpe高于等权的有{int((primary.Sharpe>.4217391407607399).sum())}个；相对等权的正均值收益差在Holm校正后显著的有{int(((equal.annual_mean_difference>0)&(equal.holm_p_value<.05)).sum())}个。"
-    text += f"同配置对ML/MLP的24项比较中，显著正均值优势有{int(((matched.annual_mean_difference>0)&(matched.holm_p_value<.05)).sum())}项。\n\n"
-    text += "相同信号换配仓IC完全不变。若简单配仓提高Sharpe且持仓接近等权，改善可能主要来自减少原配置的不利倾斜；不能把接近等权的市场收益全部归给预测能力。若更换训练设置的改善很小，而同一配仓下ML/MLP也改善，则不能声称只有GRU或某个训练窗口有效。\n\n"
-    text += "**2020前后（GRU）**\n\n" + display(sub[sub.strategy == "gru_12w_ens"][["setting", "allocation", "period", "CAGR", "Sharpe", "Weeks"]])
-    text += "\n\n**验证**\n\n所有36个学习策略及共同基准的满仓、上限、107期收益、共同有效股票和基准路径通过断言；原优化器对4组保存结果的逐周收益差小于1e-9。预测来自已审计的训练窗口及EMA实验。\n\n"
-    text += "![Sharpe grid](combination_sharpe.png)\n\n复现：`python scripts/run_combination_study.py`。设计见 [COMBINATION_STUDY_PLAN](../docs/COMBINATION_STUDY_PLAN.md)。\n"
-    (out / "REPORT_ZH.md").write_text(text)
+    text += f"Of the 12 GRU combinations, {int((primary.Sharpe>.4217391407607399).sum())} have a Sharpe above equal weight; {int(((equal.annual_mean_difference>0)&(equal.holm_p_value<.05)).sum())} have a positive mean-return difference versus equal weight that is significant after Holm correction."
+    text += f"Among the 24 same-configuration comparisons with ML/MLP, {int(((matched.annual_mean_difference>0)&(matched.holm_p_value<.05)).sum())} show a significant positive mean-return advantage.\n\n"
+    text += "Changing the allocation leaves the IC exactly unchanged. If simple allocation raises Sharpe and holdings are close to equal weight, the improvement may come mostly from removing the original configuration's unfavorable tilts; the near-equal-weight market return should not be credited entirely to predictive ability. If changing the training setting helps little while ML/MLP also improve under the same allocation, one cannot claim that only the GRU or a particular training window works.\n\n"
+    text += "**Before and after 2020 (GRU)**\n\n" + display(sub[sub.strategy == "gru_12w_ens"][["setting", "allocation", "period", "CAGR", "Sharpe", "Weeks"]])
+    text += "\n\n**Validation**\n\nAll 36 learned strategies and the shared benchmarks pass assertions for full investment, caps, 107 return periods, common valid stocks and benchmark paths; weekly return differences against the four saved original-optimizer results are below 1e-9. Predictions come from the audited training-window and EMA experiments.\n\n"
+    text += "![Sharpe grid](combination_sharpe.png)\n\nReproduce with `python scripts/run_combination_study.py`. Design: see [COMBINATION_STUDY_PLAN](../docs/COMBINATION_STUDY_PLAN.md).\n"
+    (out / "REPORT.md").write_text(text)
 
 
 if __name__ == "__main__":

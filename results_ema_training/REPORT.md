@@ -1,11 +1,11 @@
-# 时间指数加权训练实验
+# Time-exponential weighting of training samples
 
-仅训练样本按日期指数加权；验证、测试评分保持等权。预测信号未做EMA平滑，股票持仓仍用原优化器。
+Only training samples are exponentially weighted by date; validation and test scoring stay equally weighted. The prediction signal is not EMA-smoothed, and the stock holdings still use the original optimizer.
 
-固定1/3年窗口 × uniform/26周半衰期/13周半衰期；每组3个神经网络种子，107测试周（完整运行）。
-其余设置和限制见 [实验设计](../docs/EMA_STUDY_PLAN.md)。
+Fixed 1/3-year windows x uniform / 26-week half-life / 13-week half-life; 3 neural-network seeds per setting, 107 test weeks (full run).
+For the other settings and limitations see the [experiment design](../docs/EMA_STUDY_PLAN.md).
 
-## IC与交易结果
+## IC and trading results
 
 |   history_weeks | weighting   | strategy    |   mean_rank_ic | CAGR   |   Sharpe | Max Drawdown   | Avg Turnover   |
 |----------------:|:------------|:------------|---------------:|:-------|---------:|:---------------|:---------------|
@@ -28,7 +28,7 @@
 |             156 | half_13w    | mlp_ens     |      0.0229291 | 2.00%  |    0.151 | -37.95%        | 27.23%         |
 |             156 | half_13w    | gru_12w_ens |      0.0290937 | 0.76%  |    0.11  | -39.76%        | 17.76%         |
 
-## 加权相对同窗口不加权
+## Weighted vs uniform with the same window
 
 | variant               | model       |   mean_ic_difference |   ic_ci_low |   ic_ci_high |   ic_holm_p |   annual_mean_difference |   mean_ci_low |   mean_ci_high |   mean_holm_p |
 |:----------------------|:------------|---------------------:|------------:|-------------:|------------:|-------------------------:|--------------:|---------------:|--------------:|
@@ -45,9 +45,9 @@
 | history_156w_half_13w | mlp_ens     |              -0.0055 |     -0.0242 |       0.0132 |      1.0000 |                  -0.0108 |       -0.0335 |         0.0111 |        1.0000 |
 | history_156w_half_13w | gru_12w_ens |               0.0077 |     -0.0138 |       0.0285 |      0.5027 |                  -0.0166 |       -0.0655 |         0.0214 |        0.9575 |
 
-平均收益差为周均差×52，不是CAGR差。均值和IC分别做族内Holm校正；GRU各4项，ML/MLP各共8项。Sharpe差及区间见 comparisons_vs_uniform.csv；股票等权比较见 comparisons_vs_equal_weight.csv。
+The mean return difference is the weekly mean difference x 52, not a CAGR difference. The mean and the IC each get a within-family Holm correction; 4 comparisons for the GRU and 8 in total for ML/MLP. Sharpe differences and intervals are in comparisons_vs_uniform.csv; comparisons against stock equal weight are in comparisons_vs_equal_weight.csv.
 
-## 2020前后
+## Before and after 2020
 
 | variant               | period      | CAGR    |   Sharpe |   Weeks |
 |:----------------------|:------------|:--------|---------:|--------:|
@@ -64,8 +64,8 @@
 | history_156w_half_13w | before_2020 | 12.30%  |    0.651 |      61 |
 | history_156w_half_13w | 2020        | -12.74% |   -0.216 |      46 |
 
-## 解读边界
+## Limits of interpretation
 
-IC和组合收益可能不一致；加权可能适应近期，也可能减少有效样本、放大噪声。这组实验不按测试表现调半衰期；所有结果来自同一已知测试期，不能视作新的样本外确认。神经网络按训练日期加权，传统ML按股票-日期样本加权；原始数据有效股票数变化时两者计量单位略有不同。
+IC and portfolio return may disagree; weighting may adapt to the recent period, but it may also shrink the effective sample and amplify noise. The half-lives were not tuned on test performance; all results come from the same already-seen test period and cannot be treated as new out-of-sample confirmation. Neural networks weight by training date, while traditional ML weights by stock-date sample; when the number of valid stocks changes, the units differ slightly.
 
 ![GRU comparison](ema_comparison.png)

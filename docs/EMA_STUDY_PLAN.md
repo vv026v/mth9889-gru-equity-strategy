@@ -1,25 +1,25 @@
-# 时间指数加权训练实验
+# Time-exponential weighting of training samples
 
-在 vv_tmp 单独运行，不修改 main / lding / Rose 或原 PPT。
+Run separately on vv_tmp; main, lding, Rose and the original slides are not modified.
 
-固定六组：训练窗口 52 / 156 周，各配 uniform / 半衰期26周 / 半衰期13周。
-权重为 2^(-age_weeks / half_life)，在整个训练集合归一化至均值1。
-日期年龄来自连续周频面板索引；同一日期的股票同权。神经网络按日期加权相关性损失；
-ElasticNet、RF、XGBoost 使用对应日期的 sample_weight。
-神经网络 minibatch 使用全训练集归一化的权重，不在各 batch 内再次归一化，避免抵消日期权重。
-初次拟合和最终全窗口重训都加权。验证期仍等权，神经网络仍按验证 Pearson correlation
-选择 epoch，ElasticNet 仍按验证 Rank IC 选惩罚。最终样本外 Rank IC 及收益评价均等权。
+Six fixed settings: training window of 52 or 156 weeks, each with uniform weights, a 26-week half-life or a 13-week half-life.
+The weight is 2^(-age_weeks / half_life), normalized to a mean of 1 over the whole training set.
+A date's age comes from the continuous weekly panel index; all stocks on the same date get the same weight. The neural networks use a date-weighted correlation loss;
+ElasticNet, RF and XGBoost use the corresponding date's sample_weight.
+Neural-network minibatches use weights normalized over the whole training set and are not renormalized within each batch, which would cancel the date weights.
+The initial fit and the final full-window refit are both weighted. The validation period stays equally weighted: the networks still choose the epoch by validation Pearson correlation,
+and ElasticNet still chooses its penalty by validation rank IC. The final out-of-sample rank IC and return evaluation are equally weighted.
 
-保留原有26周验证、成熟标签过滤、purge、13周重训、12周GRU输入、3个种子、
-107测试持有期、原均值方差优化、52周协方差、单股2%、行业25%、10bps成本。
-alpha残差尺度固定156周，不随训练窗口或加权规则改变。ML / MLP / GRU均运行；
-GRU为主要比较，其他模型为次要比较。两组uniform重跑，并核对先前本机历史实验。
+Kept as before: the 26-week validation, mature-label filtering, purge, 13-week refits, 12-week GRU input, 3 seeds,
+107 test holding periods, the original mean-variance optimizer, 52-week covariance, 2% stock cap, 25% sector cap and 10 bps costs.
+The alpha residual scale is fixed at 156 weeks and does not change with the training window or weighting rule. ML / MLP / GRU are all run;
+the GRU is the primary comparison and the other models are secondary. The two uniform settings are rerun and checked against the earlier local history experiment.
 
-主要比较：每个窗口两个加权规则对该窗口uniform，共4项GRU；ML/MLP共8项次要比较。
-平均收益差采用成对8周block bootstrap、2000次、Holm族内校正；Sharpe差提供区间。
-平均IC差另用相同block bootstrap和Holm校正，不能把收益显著性当IC显著性。
-另报各模型相对股票等权基准的表现和检验。报告2020前后子样本但不据此选择参数。
+Primary comparisons: each window's two weighting rules against that window's uniform setting, 4 GRU tests; ML/MLP give 8 secondary comparisons.
+The mean return difference uses a paired 8-week block bootstrap with 2,000 draws and a within-family Holm correction; Sharpe differences get an interval.
+The mean IC difference uses the same block bootstrap and Holm correction separately; return significance must not be mistaken for IC significance.
+Performance and tests of each model against the stock equal-weight benchmark are also reported. Before/after-2020 subsamples are reported but not used to choose parameters.
 
-这是已知测试期上的探索性敏感性实验。半衰期在运行前固定，不按测试表现寻优。
-当前比较不包含简单配仓，避免同时改变训练和持仓规则。时间加权不等于平滑预测信号，
-也不改变GRU输入序列长度。短窗口仍有半年验证、初次训练仅25周，是继承的设计限制。
+This is an exploratory sensitivity experiment on a test period that has already been seen. The half-lives were fixed before the run and not optimized on test performance.
+The comparison does not include simple allocation, so that training and holding rules are not changed at the same time. Time weighting is not smoothing of the prediction signal
+and does not change the GRU input sequence length. Short windows still have a half-year validation and only 25 weeks of initial training, an inherited design limitation.

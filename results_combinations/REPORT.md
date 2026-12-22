@@ -1,66 +1,66 @@
-**训练设置与配仓交叉实验：结果与解读**
+**Training setting x allocation cross experiment: results and interpretation**
 
-同一107周测试期，4种训练设置×3种配仓×ML/MLP/GRU，共36个学习策略。只重新配仓，预测未重训。设置参考了此前结果，因此是探索性组合测试，不能当作新样本确认。
+Same 107-week test period; 4 training settings x 3 allocation rules x ML/MLP/GRU, 36 learned strategies in total. Only the allocation is redone; predictions are not retrained. The settings were informed by earlier results, so this is an exploratory combination test, not confirmation on new data.
 
-1年不加权代表此前IC最好；5年不加权代表此前GRU Sharpe略高；3年半年半衰期检验IC提高但收益下降；3年不加权作同环境对照。原优化器、排名配仓、分数平移配仓都保留满仓、单股2%、行业25%、10bps成本。
+1-year uniform represents the earlier best IC; 5-year uniform the earlier slightly higher GRU Sharpe; 3-year with a 26-week half-life tests higher IC with lower returns; 3-year uniform is the same-environment control. The original optimizer, rank allocation and shifted-score allocation all keep full investment, a 2% single-stock cap, a 25% sector cap and 10 bps costs.
 
-**全部12个GRU组合**
+**All 12 GRU combinations**
 
 | setting        | allocation   |   mean_rank_ic | CAGR   |   Sharpe | Max Drawdown   | Avg Turnover   |   EqualWeight Overlap |
 |:---------------|:-------------|---------------:|:-------|---------:|:---------------|:---------------|----------------------:|
-| 1年不加权      | 原优化器     |      0.0432648 | 4.93%  |    0.262 | -36.85%        | 17.04%         |                 0.517 |
-| 1年不加权      | 排名配仓     |      0.0432648 | 10.46% |    0.437 | -39.95%        | 12.19%         |                 0.754 |
-| 1年不加权      | 分数配仓     |      0.0432648 | 10.27% |    0.432 | -39.60%        | 7.02%          |                 0.865 |
-| 3年不加权      | 原优化器     |      0.0214179 | 2.86%  |    0.182 | -36.22%        | 16.47%         |                 0.515 |
-| 3年不加权      | 排名配仓     |      0.0214179 | 9.91%  |    0.423 | -38.99%        | 13.74%         |                 0.754 |
-| 3年不加权      | 分数配仓     |      0.0214179 | 9.95%  |    0.423 | -39.06%        | 8.21%          |                 0.866 |
-| 5年不加权      | 原优化器     |      0.0154486 | 5.05%  |    0.267 | -34.02%        | 19.83%         |                 0.515 |
-| 5年不加权      | 排名配仓     |      0.0154486 | 9.46%  |    0.417 | -37.34%        | 18.07%         |                 0.754 |
-| 5年不加权      | 分数配仓     |      0.0154486 | 9.99%  |    0.431 | -37.93%        | 11.04%         |                 0.867 |
-| 3年/半年半衰期 | 原优化器     |      0.0346908 | 1.46%  |    0.137 | -40.14%        | 16.45%         |                 0.516 |
-| 3年/半年半衰期 | 排名配仓     |      0.0346908 | 8.69%  |    0.379 | -42.09%        | 12.24%         |                 0.754 |
-| 3年/半年半衰期 | 分数配仓     |      0.0346908 | 9.42%  |    0.403 | -40.78%        | 7.18%          |                 0.865 |
+| 1 year, uniform      | Original optimizer     |      0.0432648 | 4.93%  |    0.262 | -36.85%        | 17.04%         |                 0.517 |
+| 1 year, uniform      | Rank allocation     |      0.0432648 | 10.46% |    0.437 | -39.95%        | 12.19%         |                 0.754 |
+| 1 year, uniform      | Score allocation     |      0.0432648 | 10.27% |    0.432 | -39.60%        | 7.02%          |                 0.865 |
+| 3 years, uniform      | Original optimizer     |      0.0214179 | 2.86%  |    0.182 | -36.22%        | 16.47%         |                 0.515 |
+| 3 years, uniform      | Rank allocation     |      0.0214179 | 9.91%  |    0.423 | -38.99%        | 13.74%         |                 0.754 |
+| 3 years, uniform      | Score allocation     |      0.0214179 | 9.95%  |    0.423 | -39.06%        | 8.21%          |                 0.866 |
+| 5 years, uniform      | Original optimizer     |      0.0154486 | 5.05%  |    0.267 | -34.02%        | 19.83%         |                 0.515 |
+| 5 years, uniform      | Rank allocation     |      0.0154486 | 9.46%  |    0.417 | -37.34%        | 18.07%         |                 0.754 |
+| 5 years, uniform      | Score allocation     |      0.0154486 | 9.99%  |    0.431 | -37.93%        | 11.04%         |                 0.867 |
+| 3 years, 26-week half-life | Original optimizer     |      0.0346908 | 1.46%  |    0.137 | -40.14%        | 16.45%         |                 0.516 |
+| 3 years, 26-week half-life | Rank allocation     |      0.0346908 | 8.69%  |    0.379 | -42.09%        | 12.24%         |                 0.754 |
+| 3 years, 26-week half-life | Score allocation     |      0.0346908 | 9.42%  |    0.403 | -40.78%        | 7.18%          |                 0.865 |
 
-**ML、MLP也获得同样的配置机会**
+**ML and MLP get the same configuration choices**
 
 | setting        | allocation   | strategy    |   mean_rank_ic | CAGR   |   Sharpe | Max Drawdown   | Avg Turnover   |
 |:---------------|:-------------|:------------|---------------:|:-------|---------:|:---------------|:---------------|
-| 1年不加权      | 原优化器     | ML ensemble |      0.0319254 | 0.88%  |    0.113 | -40.62%        | 29.57%         |
-| 1年不加权      | 原优化器     | MLP         |      0.0346735 | 2.41%  |    0.169 | -39.57%        | 25.82%         |
-| 1年不加权      | 排名配仓     | ML ensemble |      0.0319254 | 10.28% |    0.427 | -41.62%        | 25.34%         |
-| 1年不加权      | 排名配仓     | MLP         |      0.0346735 | 8.57%  |    0.378 | -41.36%        | 21.55%         |
-| 1年不加权      | 分数配仓     | ML ensemble |      0.0319254 | 10.16% |    0.426 | -40.66%        | 14.49%         |
-| 1年不加权      | 分数配仓     | MLP         |      0.0346735 | 9.30%  |    0.401 | -40.31%        | 11.95%         |
-| 3年不加权      | 原优化器     | ML ensemble |      0.031131  | 1.15%  |    0.121 | -39.80%        | 30.10%         |
-| 3年不加权      | 原优化器     | MLP         |      0.028474  | 3.21%  |    0.197 | -37.50%        | 27.12%         |
-| 3年不加权      | 排名配仓     | ML ensemble |      0.031131  | 9.06%  |    0.393 | -40.93%        | 27.48%         |
-| 3年不加权      | 排名配仓     | MLP         |      0.028474  | 8.95%  |    0.392 | -40.24%        | 22.96%         |
-| 3年不加权      | 分数配仓     | ML ensemble |      0.031131  | 9.82%  |    0.417 | -40.08%        | 15.68%         |
-| 3年不加权      | 分数配仓     | MLP         |      0.028474  | 9.55%  |    0.411 | -39.62%        | 13.24%         |
-| 5年不加权      | 原优化器     | ML ensemble |      0.0239111 | 4.25%  |    0.236 | -35.29%        | 26.83%         |
-| 5年不加权      | 原优化器     | MLP         |      0.014201  | 4.55%  |    0.248 | -34.44%        | 26.38%         |
-| 5年不加权      | 排名配仓     | ML ensemble |      0.0239111 | 9.49%  |    0.415 | -38.70%        | 25.11%         |
-| 5年不加权      | 排名配仓     | MLP         |      0.014201  | 8.54%  |    0.388 | -36.54%        | 23.37%         |
-| 5年不加权      | 分数配仓     | ML ensemble |      0.0239111 | 9.99%  |    0.429 | -38.71%        | 14.48%         |
-| 5年不加权      | 分数配仓     | MLP         |      0.014201  | 9.60%  |    0.419 | -37.32%        | 12.90%         |
-| 3年/半年半衰期 | 原优化器     | ML ensemble |      0.0331606 | 1.97%  |    0.151 | -39.10%        | 30.58%         |
-| 3年/半年半衰期 | 原优化器     | MLP         |      0.0347029 | 1.54%  |    0.135 | -39.15%        | 26.54%         |
-| 3年/半年半衰期 | 排名配仓     | ML ensemble |      0.0331606 | 9.40%  |    0.403 | -40.87%        | 26.35%         |
-| 3年/半年半衰期 | 排名配仓     | MLP         |      0.0347029 | 8.40%  |    0.372 | -41.26%        | 22.79%         |
-| 3年/半年半衰期 | 分数配仓     | ML ensemble |      0.0331606 | 9.18%  |    0.397 | -40.35%        | 14.91%         |
-| 3年/半年半衰期 | 分数配仓     | MLP         |      0.0347029 | 9.24%  |    0.399 | -40.34%        | 12.89%         |
+| 1 year, uniform      | Original optimizer     | ML ensemble |      0.0319254 | 0.88%  |    0.113 | -40.62%        | 29.57%         |
+| 1 year, uniform      | Original optimizer     | MLP         |      0.0346735 | 2.41%  |    0.169 | -39.57%        | 25.82%         |
+| 1 year, uniform      | Rank allocation     | ML ensemble |      0.0319254 | 10.28% |    0.427 | -41.62%        | 25.34%         |
+| 1 year, uniform      | Rank allocation     | MLP         |      0.0346735 | 8.57%  |    0.378 | -41.36%        | 21.55%         |
+| 1 year, uniform      | Score allocation     | ML ensemble |      0.0319254 | 10.16% |    0.426 | -40.66%        | 14.49%         |
+| 1 year, uniform      | Score allocation     | MLP         |      0.0346735 | 9.30%  |    0.401 | -40.31%        | 11.95%         |
+| 3 years, uniform      | Original optimizer     | ML ensemble |      0.031131  | 1.15%  |    0.121 | -39.80%        | 30.10%         |
+| 3 years, uniform      | Original optimizer     | MLP         |      0.028474  | 3.21%  |    0.197 | -37.50%        | 27.12%         |
+| 3 years, uniform      | Rank allocation     | ML ensemble |      0.031131  | 9.06%  |    0.393 | -40.93%        | 27.48%         |
+| 3 years, uniform      | Rank allocation     | MLP         |      0.028474  | 8.95%  |    0.392 | -40.24%        | 22.96%         |
+| 3 years, uniform      | Score allocation     | ML ensemble |      0.031131  | 9.82%  |    0.417 | -40.08%        | 15.68%         |
+| 3 years, uniform      | Score allocation     | MLP         |      0.028474  | 9.55%  |    0.411 | -39.62%        | 13.24%         |
+| 5 years, uniform      | Original optimizer     | ML ensemble |      0.0239111 | 4.25%  |    0.236 | -35.29%        | 26.83%         |
+| 5 years, uniform      | Original optimizer     | MLP         |      0.014201  | 4.55%  |    0.248 | -34.44%        | 26.38%         |
+| 5 years, uniform      | Rank allocation     | ML ensemble |      0.0239111 | 9.49%  |    0.415 | -38.70%        | 25.11%         |
+| 5 years, uniform      | Rank allocation     | MLP         |      0.014201  | 8.54%  |    0.388 | -36.54%        | 23.37%         |
+| 5 years, uniform      | Score allocation     | ML ensemble |      0.0239111 | 9.99%  |    0.429 | -38.71%        | 14.48%         |
+| 5 years, uniform      | Score allocation     | MLP         |      0.014201  | 9.60%  |    0.419 | -37.32%        | 12.90%         |
+| 3 years, 26-week half-life | Original optimizer     | ML ensemble |      0.0331606 | 1.97%  |    0.151 | -39.10%        | 30.58%         |
+| 3 years, 26-week half-life | Original optimizer     | MLP         |      0.0347029 | 1.54%  |    0.135 | -39.15%        | 26.54%         |
+| 3 years, 26-week half-life | Rank allocation     | ML ensemble |      0.0331606 | 9.40%  |    0.403 | -40.87%        | 26.35%         |
+| 3 years, 26-week half-life | Rank allocation     | MLP         |      0.0347029 | 8.40%  |    0.372 | -41.26%        | 22.79%         |
+| 3 years, 26-week half-life | Score allocation     | ML ensemble |      0.0331606 | 9.18%  |    0.397 | -40.35%        | 14.91%         |
+| 3 years, 26-week half-life | Score allocation     | MLP         |      0.0347029 | 9.24%  |    0.399 | -40.34%        | 12.89%         |
 
-**各模型最高Sharpe配置，仅作事后描述**
+**Highest-Sharpe configuration per model, descriptive only (chosen after the fact)**
 
 | strategy    | setting   | allocation   | CAGR   |   Sharpe | Max Drawdown   | Avg Turnover   |
 |:------------|:----------|:-------------|:-------|---------:|:---------------|:---------------|
-| GRU 12w     | 1年不加权 | 排名配仓     | 10.46% |    0.437 | -39.95%        | 12.19%         |
-| ML ensemble | 5年不加权 | 分数配仓     | 9.99%  |    0.429 | -38.71%        | 14.48%         |
-| MLP         | 5年不加权 | 分数配仓     | 9.60%  |    0.419 | -37.32%        | 12.90%         |
+| GRU 12w     | 1 year, uniform | Rank allocation     | 10.46% |    0.437 | -39.95%        | 12.19%         |
+| ML ensemble | 5 years, uniform | Score allocation     | 9.99%  |    0.429 | -38.71%        | 14.48%         |
+| MLP         | 5 years, uniform | Score allocation     | 9.60%  |    0.419 | -37.32%        | 12.90%         |
 
-等权：Sharpe 0.422、CAGR 9.93%；零alpha最小方差：Sharpe 0.355、CAGR 7.11%。团队main固定ML/MLP Sharpe为0.131/0.176，额外同平台3年对照为0.121/0.197，不能把环境差异算成训练收益。
+Equal weight: Sharpe 0.422, CAGR 9.93%; zero-alpha minimum variance: Sharpe 0.355, CAGR 7.11%. The team main run has ML/MLP Sharpe 0.131/0.176; the extra same-platform 3-year control gives 0.121/0.197, so environment differences must not be counted as training gains.
 
-**每个GRU组合与固定基准比较**
+**Each GRU combination vs fixed benchmarks**
 
 | setting    | allocation                 | baseline     |   annual_mean_difference |   mean_ci_low |   mean_ci_high |   holm_p_value |
 |:-----------|:---------------------------|:-------------|-------------------------:|--------------:|---------------:|---------------:|
@@ -125,9 +125,9 @@
 | 3y_half26w | shifted_score_proportional | local_3y_ml  |                   0.0898 |        0.0246 |         0.1642 |         0.1034 |
 | 3y_half26w | shifted_score_proportional | local_3y_mlp |                   0.0716 |       -0.0080 |         0.1595 |         0.5947 |
 
-均值差及区间为年化小数，0.01=1个百分点，不是CAGR之差。每个固定基准12项Holm；同时报主线保存基准与本机重训基准。
+Mean differences and intervals are annualized decimals (0.01 = 1 percentage point), not CAGR differences. Holm over 12 comparisons per fixed benchmark; both the saved main-run benchmark and the locally retrained benchmark are reported.
 
-**同训练、同配仓的GRU vs ML/MLP**
+**GRU vs ML/MLP with the same training and allocation**
 
 | setting    | allocation                 | baseline    |   annual_mean_difference |   mean_ci_low |   mean_ci_high |   holm_p_value |
 |:-----------|:---------------------------|:------------|-------------------------:|--------------:|---------------:|---------------:|
@@ -156,9 +156,9 @@
 | 3y_half26w | shifted_score_proportional | ml_ensemble |                   0.0037 |       -0.0138 |         0.0220 |         1.0000 |
 | 3y_half26w | shifted_score_proportional | mlp_ens     |                   0.0029 |       -0.0100 |         0.0163 |         1.0000 |
 
-这24项一起Holm校正，用来区分GRU优势与共同的配仓改进。
+These 24 comparisons are Holm-adjusted together, to separate the GRU advantage from the shared allocation improvement.
 
-**配仓效应：同一GRU预测相对原优化器**
+**Allocation effect: the same GRU predictions vs the original optimizer**
 
 | setting    | allocation                 |   annual_mean_difference |   mean_ci_low |   mean_ci_high |   holm_p_value |
 |:-----------|:---------------------------|-------------------------:|--------------:|---------------:|---------------:|
@@ -171,7 +171,7 @@
 | 3y_half26w | rank_proportional          |                   0.0805 |       -0.0043 |         0.1765 |         0.4828 |
 | 3y_half26w | shifted_score_proportional |                   0.0847 |        0.0101 |         0.1708 |         0.3038 |
 
-**训练效应：同配仓下相对3年不加权GRU**
+**Training effect: vs the 3-year uniform GRU under the same allocation**
 
 | setting    | allocation                 |   annual_mean_difference |   mean_ci_low |   mean_ci_high |   holm_p_value |
 |:-----------|:---------------------------|-------------------------:|--------------:|---------------:|---------------:|
@@ -185,49 +185,49 @@
 | 3y_half26w | rank_proportional          |                  -0.0060 |       -0.0415 |         0.0260 |         1.0000 |
 | 3y_half26w | shifted_score_proportional |                  -0.0019 |       -0.0219 |         0.0156 |         1.0000 |
 
-配仓效应8项、训练效应9项分别Holm；采用8周block bootstrap、2000次。Sharpe差区间在对应CSV中。校正不能消除这组设置来自已有测试结果的选择偏差。
+Holm is applied separately to the 8 allocation effects and the 9 training effects, with an 8-week block bootstrap and 2,000 draws. Sharpe-difference intervals are in the corresponding CSV. Correction cannot remove the selection bias from choosing these settings after seeing test results.
 
-**如何讲结论**
+**How to present the conclusion**
 
-本次GRU最高Sharpe组合是1年不加权＋排名配仓：Sharpe 0.437，CAGR 10.46%，最大回撤 -39.95%。这只是12组中的最高点估计。
+The highest-Sharpe GRU combination is 1 year, uniform + Rank allocation: Sharpe 0.437, CAGR 10.46%, max drawdown -39.95%. This is only the highest point estimate among 12.
 
-12个GRU中，Sharpe高于等权的有5个；相对等权的正均值收益差在Holm校正后显著的有0个。同配置对ML/MLP的24项比较中，显著正均值优势有0项。
+Of the 12 GRU combinations, 5 have a Sharpe above equal weight; 0 have a positive mean-return difference versus equal weight that is significant after Holm correction. Among the 24 same-configuration comparisons with ML/MLP, 0 show a significant positive mean-return advantage.
 
-相同信号换配仓IC完全不变。若简单配仓提高Sharpe且持仓接近等权，改善可能主要来自减少原配置的不利倾斜；不能把接近等权的市场收益全部归给预测能力。若更换训练设置的改善很小，而同一配仓下ML/MLP也改善，则不能声称只有GRU或某个训练窗口有效。
+Changing the allocation leaves the IC exactly unchanged. If simple allocation raises Sharpe and holdings are close to equal weight, the improvement may come mostly from removing the original configuration's unfavorable tilts; the near-equal-weight market return should not be credited entirely to predictive ability. If changing the training setting helps little while ML/MLP also improve under the same allocation, one cannot claim that only the GRU or a particular training window works.
 
-**2020前后（GRU）**
+**Before and after 2020 (GRU)**
 
 | setting        | allocation   | period      | CAGR    |   Sharpe |   Weeks |
 |:---------------|:-------------|:------------|:--------|---------:|--------:|
-| 1年不加权      | 原优化器     | before_2020 | 15.88%  |    0.831 |      61 |
-| 1年不加权      | 原优化器     | 2020        | -8.02%  |   -0.092 |      46 |
-| 1年不加权      | 排名配仓     | before_2020 | 14.20%  |    0.712 |      61 |
-| 1年不加权      | 排名配仓     | 2020        | 5.70%   |    0.326 |      46 |
-| 1年不加权      | 分数配仓     | before_2020 | 13.62%  |    0.683 |      61 |
-| 1年不加权      | 分数配仓     | 2020        | 5.97%   |    0.331 |      46 |
-| 3年不加权      | 原优化器     | before_2020 | 11.71%  |    0.627 |      61 |
-| 3年不加权      | 原优化器     | 2020        | -7.82%  |   -0.092 |      46 |
-| 3年不加权      | 排名配仓     | before_2020 | 11.81%  |    0.595 |      61 |
-| 3年不加权      | 排名配仓     | 2020        | 7.45%   |    0.366 |      46 |
-| 3年不加权      | 分数配仓     | before_2020 | 12.64%  |    0.636 |      61 |
-| 3年不加权      | 分数配仓     | 2020        | 6.48%   |    0.342 |      46 |
-| 5年不加权      | 原优化器     | before_2020 | 8.96%   |    0.487 |      61 |
-| 5年不加权      | 原优化器     | 2020        | 0.09%   |    0.148 |      46 |
-| 5年不加权      | 排名配仓     | before_2020 | 11.42%  |    0.593 |      61 |
-| 5年不加权      | 排名配仓     | 2020        | 6.90%   |    0.351 |      46 |
-| 5年不加权      | 分数配仓     | before_2020 | 12.48%  |    0.64  |      61 |
-| 5年不加权      | 分数配仓     | 2020        | 6.77%   |    0.348 |      46 |
-| 3年/半年半衰期 | 原优化器     | before_2020 | 13.82%  |    0.736 |      61 |
-| 3年/半年半衰期 | 原优化器     | 2020        | -12.88% |   -0.215 |      46 |
-| 3年/半年半衰期 | 排名配仓     | before_2020 | 13.23%  |    0.664 |      61 |
-| 3年/半年半衰期 | 排名配仓     | 2020        | 2.96%   |    0.268 |      46 |
-| 3年/半年半衰期 | 分数配仓     | before_2020 | 13.43%  |    0.674 |      61 |
-| 3年/半年半衰期 | 分数配仓     | 2020        | 4.31%   |    0.294 |      46 |
+| 1 year, uniform      | Original optimizer     | before_2020 | 15.88%  |    0.831 |      61 |
+| 1 year, uniform      | Original optimizer     | 2020        | -8.02%  |   -0.092 |      46 |
+| 1 year, uniform      | Rank allocation     | before_2020 | 14.20%  |    0.712 |      61 |
+| 1 year, uniform      | Rank allocation     | 2020        | 5.70%   |    0.326 |      46 |
+| 1 year, uniform      | Score allocation     | before_2020 | 13.62%  |    0.683 |      61 |
+| 1 year, uniform      | Score allocation     | 2020        | 5.97%   |    0.331 |      46 |
+| 3 years, uniform      | Original optimizer     | before_2020 | 11.71%  |    0.627 |      61 |
+| 3 years, uniform      | Original optimizer     | 2020        | -7.82%  |   -0.092 |      46 |
+| 3 years, uniform      | Rank allocation     | before_2020 | 11.81%  |    0.595 |      61 |
+| 3 years, uniform      | Rank allocation     | 2020        | 7.45%   |    0.366 |      46 |
+| 3 years, uniform      | Score allocation     | before_2020 | 12.64%  |    0.636 |      61 |
+| 3 years, uniform      | Score allocation     | 2020        | 6.48%   |    0.342 |      46 |
+| 5 years, uniform      | Original optimizer     | before_2020 | 8.96%   |    0.487 |      61 |
+| 5 years, uniform      | Original optimizer     | 2020        | 0.09%   |    0.148 |      46 |
+| 5 years, uniform      | Rank allocation     | before_2020 | 11.42%  |    0.593 |      61 |
+| 5 years, uniform      | Rank allocation     | 2020        | 6.90%   |    0.351 |      46 |
+| 5 years, uniform      | Score allocation     | before_2020 | 12.48%  |    0.64  |      61 |
+| 5 years, uniform      | Score allocation     | 2020        | 6.77%   |    0.348 |      46 |
+| 3 years, 26-week half-life | Original optimizer     | before_2020 | 13.82%  |    0.736 |      61 |
+| 3 years, 26-week half-life | Original optimizer     | 2020        | -12.88% |   -0.215 |      46 |
+| 3 years, 26-week half-life | Rank allocation     | before_2020 | 13.23%  |    0.664 |      61 |
+| 3 years, 26-week half-life | Rank allocation     | 2020        | 2.96%   |    0.268 |      46 |
+| 3 years, 26-week half-life | Score allocation     | before_2020 | 13.43%  |    0.674 |      61 |
+| 3 years, 26-week half-life | Score allocation     | 2020        | 4.31%   |    0.294 |      46 |
 
-**验证**
+**Validation**
 
-所有36个学习策略及共同基准的满仓、上限、107期收益、共同有效股票和基准路径通过断言；原优化器对4组保存结果的逐周收益差小于1e-9。预测来自已审计的训练窗口及EMA实验。
+All 36 learned strategies and the shared benchmarks pass assertions for full investment, caps, 107 return periods, common valid stocks and benchmark paths; weekly return differences against the four saved original-optimizer results are below 1e-9. Predictions come from the audited training-window and EMA experiments.
 
 ![Sharpe grid](combination_sharpe.png)
 
-复现：`python scripts/run_combination_study.py`。设计见 [COMBINATION_STUDY_PLAN](../docs/COMBINATION_STUDY_PLAN.md)。
+Reproduce with `python scripts/run_combination_study.py`. Design: see [COMBINATION_STUDY_PLAN](../docs/COMBINATION_STUDY_PLAN.md).

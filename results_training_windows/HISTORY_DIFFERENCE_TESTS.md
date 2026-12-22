@@ -1,6 +1,6 @@
-# 三年改为一年：配对显著性检验
+# Moving from 3 years to 1 year: paired significance tests
 
-固定原配仓、同一107周、同环境重训，1年减3年。先按每周100只股票计算Spearman Rank IC，再比较两条周IC序列；不把107×100条股票观察当成独立样本。
+Original allocation fixed, the same 107 weeks, retrained in the same environment, 1 year minus 3 years. The Spearman rank IC is computed first for each week over 100 stocks, and the two weekly IC series are then compared; the 107 x 100 stock observations are not treated as independent samples.
 
 | model       |   candidate_weeks |   baseline_weeks | family           |   annual_mean_difference |   mean_ci_low |   mean_ci_high |   sharpe_difference |   sharpe_ci_low |   sharpe_ci_high |   tracking_error |   mean_p_value |   block_weeks |   bootstrap_samples |   mean_ic_difference |   ic_ci_low |   ic_ci_high |   ic_p_value |   ic_holm_p |   mean_holm_p |
 |:------------|------------------:|-----------------:|:-----------------|-------------------------:|--------------:|---------------:|--------------------:|----------------:|-----------------:|-----------------:|---------------:|--------------:|--------------------:|---------------------:|------------:|-------------:|-------------:|------------:|--------------:|
@@ -8,8 +8,8 @@
 | mlp_ens     |                52 |              156 | Secondary ML/MLP |                -0.005632 |     -0.041348 |       0.026292 |           -0.027429 |       -0.127243 |         0.124170 |         0.022786 |       0.754623 |             8 |                2000 |             0.006199 |   -0.011949 |     0.024111 |     0.498751 |    1.000000 |      1.000000 |
 | gru_12w_ens |                52 |              156 | Primary GRU      |                 0.021202 |     -0.007134 |       0.050979 |            0.080017 |       -0.020310 |         0.264374 |         0.023276 |       0.161919 |             8 |                2000 |             0.021847 |   -0.000484 |     0.042935 |     0.051474 |    0.102949 |      0.323838 |
 
-方法：8周配对循环块bootstrap，2,000次，种子42。相同索引同时抽取两种窗口的收益、无风险收益和周IC，保留共同市场冲击及局部时间依赖。收益均值及IC的双侧p值来自零假设下中心化的配对差；95%区间为逐项百分位区间。
+Method: paired circular block bootstrap with 8-week blocks, 2,000 draws, seed 42. The same indices draw the returns, risk-free returns and weekly IC of both windows together, which preserves common market shocks and local time dependence. The two-sided p-values for the mean return and the IC come from the centered paired differences under the null; the 95% intervals are item-by-item percentile intervals.
 
-Holm分别校正收益均值和IC：GRU比较1年/5年对3年，共2项；ML/MLP构成4项次要比较。Sharpe直接报告两策略Sharpe差的95%区间，收益均值的p值不是Sharpe的p值。年化均值差是周均差×52，不是CAGR之差。
+Holm is applied separately to the mean return and the IC: for the GRU, the 1-year and 5-year windows against 3 years, 2 tests in all; ML/MLP form 4 secondary comparisons. For the Sharpe ratio, the 95% interval of the difference between the two strategies' Sharpe ratios is reported directly; the mean-return p-value is not a Sharpe p-value. The annualized mean difference is the weekly mean difference x 52, not a difference of CAGRs.
 
-所有原收益及Sharpe比较复现到1e-12；逐周IC均值与保存指标一致。未重新训练，未改变仓位、成本或样本。当前分析是反复使用同一测试期的探索，未校正跨轮参数选择，也没有正式检验模型与训练历史的交互效应。未达到显著性不等于证明没有效果。
+All original return and Sharpe comparisons reproduce to 1e-12; the weekly mean IC matches the saved metrics. Nothing was retrained, and positions, costs and samples were not changed. The current analysis is exploratory and reuses the same test period repeatedly, with no correction for parameter selection across rounds and no formal test of the interaction between model and training history. Failing to reach significance does not prove there is no effect.
