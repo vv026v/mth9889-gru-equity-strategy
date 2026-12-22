@@ -49,9 +49,11 @@
   \fi}
 \makeatother
 \defbeamertemplate{footline}{project}{%
-  \hbox to \paperwidth{\hspace{0.5cm}\scriptsize\color{muted}%
-    \projectframenumber\hfil
-    \textbf{\color{ink}\slidepresenter}\hspace{0.5cm}}\vskip 5pt}
+  \hbox to \paperwidth{\hfil
+    \vbox{\hsize=0.8\paperwidth\raggedleft\scriptsize
+      {\color{ink}\bfseries\slidepresenter}\par\vskip 1pt
+      {\color{muted}\projectframenumber}\par}%
+    \hspace{0.5cm}}\vskip 5pt}
 \setbeamertemplate{footline}[project]
 
 % Shared section divider, matching the original setup/models divider.

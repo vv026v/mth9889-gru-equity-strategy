@@ -2,7 +2,7 @@
 
 The 18 main PDF pages (including the cover and three section dividers) retain 12:50 of scripted speech, 50 seconds over the 12-minute target before handoffs. The two added dividers have no extra script budget. The 11 backup slides are for questions.
 
-Only the cover is unnumbered. The short answer starts at 1/17; the main talk ends at 17/17. Backup slides are numbered B1/11 through B11/11. The table below uses PDF page numbers.
+Only the cover is unnumbered. The short answer starts at 1/17; the main talk ends at 17/17. Backup slides are numbered B1/11 through B11/11. The table below uses PDF page numbers. Every numbered slide shows the presenter at the bottom right, with the page number directly below.
 
 | Presenter | Main slides | Printed footer numbers | Budget | Topic |
 |---|---|---|---|---|
@@ -29,5 +29,5 @@ Handoff lines (last sentence of each block, then "Thanks, ..." from the next spe
 ## Rehearsal checklist
 - Each presenter reads only their `[Name]` notes in `script.pdf`; each page shows the slide beside the script.
 - Backup slides (PDF pages 19 to 29, numbered B1/11 to B11/11) are for questions. Suggested owners: Hongjun for the sign-flip, slow-feature and robustness slides;
-  Yueqi for the risk-model, ablation and Sharpe-vs-random slides; Hao for equity curves and seeds/windows; Luwei for the GRU diagram.
+  Yueqi for the risk-model, ablation and Sharpe-vs-random slides; Hao for equity curves and seeds/windows; Luwei for the GRU diagram and limitations.
 - Time one full run, and cut slide 11 (relative performance) if you are over.

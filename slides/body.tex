@@ -5,6 +5,7 @@
 % (why the GRU did not help, scripts/diagnose_signal.py). Figures: make_figures.py.
 
 % ---------------------------------------------------------------- 1. title
+\renewcommand{\slidepresenter}{Luwei Cai}
 \begin{frame}[plain,noframenumbering]
   \begin{tikzpicture}[remember picture,overlay]
     \fill[oiblue] (current page.south west) rectangle ([xshift=0.35cm]current page.north west);
@@ -20,7 +21,7 @@
 \end{frame}
 
 % ---------------------------------------------------------------- 2. short answer
-\begin{frame}
+\begin{frame}[shrink=4]
   \vspace{0.3cm}
   {\small\bfseries\color{oiblue}THE SHORT ANSWER}\par\vspace{4pt}
   {\fontsize{23}{27}\selectfont\bfseries\color{ink}No. Reading history did not help,\\and no model beat equal weight.}\par
@@ -35,6 +36,7 @@
 \input{setup_models}
 
 % ---------------------------------------------------------------- 9. results divider
+\renewcommand{\slidepresenter}{Hao Li}
 \sectiondivider{Results and significance}
   {Performance, equal weighting and uncertainty}{Hao Li}
   {\textbf{[Hao] (0:00)} Section divider. Continue to the results table for the existing introduction.}
@@ -89,6 +91,7 @@
 \end{frame}
 
 % ---------------------------------------------------------------- 13. ablations and risk divider
+\renewcommand{\slidepresenter}{Yueqi Lin}
 \sectiondivider{Ablations and the risk model}
   {Signal diagnostics and autoencoder covariance}{Yueqi Lin}
   {\textbf{[Yueqi] (0:00)} Section divider. Continue to the ablation slide for the existing introduction.}
@@ -109,7 +112,7 @@
 \end{frame}
 
 % ---------------------------------------------------------------- 15. why (diagnostics)
-\begin{frame}{Why memory and nonlinearity had nothing to add}
+\begin{frame}[shrink=5]{Why memory and nonlinearity had nothing to add}
   \begin{columns}[T]
     \begin{column}{0.49\textwidth}
       \begin{cardh}{1 \ Tiny signal, noisy target}
@@ -227,6 +230,7 @@
 % Metropolis hides appendix numbering and resets the footer; restore ours.
 \setbeamertemplate{footline}[project]
 
+\renewcommand{\slidepresenter}{Hao Li}
 \begin{frame}{Backup: equity curves, net of costs}
   \centering
   \includegraphics[width=0.74\textwidth]{figures/equity.png}
@@ -235,6 +239,7 @@
   \note{Backup. Through 2019 all strategies track closely; the separation appears in 2020. The market, dashed, ends well above every hundred-stock book including equal weight.}
 \end{frame}
 
+\renewcommand{\slidepresenter}{Luwei Cai}
 \begin{frame}{Backup: alpha model, a 12-week GRU}
   \centering
   \begin{tikzpicture}[node distance=0.35cm]
@@ -269,6 +274,7 @@
   \note{Backup. The GRU reads each stock's last twelve weekly feature vectors in order, twenty-one features per week. The final memory state goes through a linear layer to one score per stock. The last of the twelve steps is the signal Friday, so nothing after it is used.}
 \end{frame}
 
+\renewcommand{\slidepresenter}{Hao Li}
 \begin{frame}{Backup: prediction quality is thin and does not rank Sharpe}
   \centering
   \includegraphics[width=0.84\textwidth]{figures/seeds_windows.png}
@@ -277,6 +283,7 @@
   \note{Backup. Mean rank correlation and Sharpe for each model, seed and window. The ordering differs between panels, and single seeds of the same twelve-week GRU range from 0.16 to 0.25 in Sharpe, a spread larger than the gap to the baseline.}
 \end{frame}
 
+\renewcommand{\slidepresenter}{Hongjun Ding}
 \begin{frame}{Backup: changing universe, alpha scale or costs does not change the answer}
   \small
   \begin{columns}[T]
@@ -329,6 +336,7 @@
   \note{Backup. The 2\% cap comes from the course baseline; on a hundred stocks it forces about fifty holdings. We reran the full grid at 4\% and 5\% with the same alpha scores. The GRU's Sharpe rises to 0.39 at 5\%, but its edge over the classical ensemble is still not significant, equal weight still wins, and a concentrated book of about twenty-six names amplifies luck as well as skill. Risk models matter more with room to act, since the spread across them grows, but the autoencoders' better likelihood still does not give lower realized risk: sample and Ledoit-Wolf have the lowest. After correction nothing is significant. This is a sensitivity run on the same test period, not a selection of the best cap.}
 \end{frame}
 
+\renewcommand{\slidepresenter}{Luwei Cai}
 \begin{frame}{Backup: limitations and next steps}
   \small
   \begin{columns}[T]
@@ -354,6 +362,7 @@
   \note{Backup. A short sample with one crash can only rule out large effects; the stock list has survivorship bias; and the design was refined while looking at this test period, so the p-values are somewhat optimistic.}
 \end{frame}
 
+\renewcommand{\slidepresenter}{Yueqi Lin}
 \begin{frame}{Backup: risk-model quality and portfolio grid}
   \centering
   \resizebox{\textwidth}{!}{%
@@ -410,6 +419,7 @@
   \note{Backup. None of the paired IC differences is significant after correction; the largest in absolute terms is the MSE loss, with a t of 1.45. Dropping technical features has an unadjusted mean-return p-value of 0.009, adjusted 0.07, with no matching IC difference. A no-refit variant was also run and is in the report; it is left off the slide, but the multiple-comparison adjustment counts it. The full GRU here uses five seeds, so its Sharpe of 0.12 differs from the three-seed 0.21 in the main results; changing the ensemble composition moves Sharpe by about 0.08.}
 \end{frame}
 
+\renewcommand{\slidepresenter}{Hongjun Ding}
 \begin{frame}{Backup: the strongest relationships changed sign in the test}
   \centering
   \includegraphics[width=0.74\textwidth]{figures/ic_flip.png}
@@ -419,7 +429,7 @@
   \note{Backup. Each dot is a feature's mean weekly rank correlation with next week's residual return, with a ninety-five percent interval. Blue is the history the models learn from; grey and orange are the test. In 2020 short-term reversal stopped working and recent winners kept winning. Each test value is noisy on its own, but five of six flipped together, and the portfolios split the same way: level with equal weight before 2020, negative Sharpe for every learned signal in 2020.}
 \end{frame}
 
-\begin{frame}{Backup: slow features, and a test with little power}
+\begin{frame}[shrink=3]{Backup: slow features, and a test with little power}
   \begin{columns}[T]
     \begin{column}{0.56\textwidth}
       \resizebox{\linewidth}{!}{%
