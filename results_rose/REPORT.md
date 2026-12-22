@@ -20,7 +20,7 @@ Everything uses the v2 data, universe, features, labels, execution timing, caps 
   random scores (0.03–0.28; mean 0.13, sd 0.07).** 45% of 20 random-score portfolios beat the full
   GRU's Sharpe of 0.12. A Sharpe difference of 0.1 is within stock-picking luck at this sample size.
 - **The conditional-autoencoder covariance predicts next-week returns better than Ledoit-Wolf**
-  (mean Gaussian log-likelihood per name +0.10 to +0.14, paired t = 3.9 to 5.7), and its volatility
+  (mean Gaussian log-likelihood per name +0.12 to +0.15, paired t = 4.7 to 6.5), and its volatility
   forecasts are slightly better calibrated. It does **not** give lower realized risk or a better
   Sharpe in the optimizer, and it roughly triples minimum-variance turnover.
 - Both results are consistent with v2's conclusion: on 107 weeks, no deep component demonstrably
@@ -103,8 +103,8 @@ a |t| near 2 is not significant after correction.
 ### Method (Deep Factor Models lecture, Gu-Kelly-Xiu 2021)
 
 - **Beta network** `β(z)`: maps a stock's 21 standardized characteristics plus a constant to K
-  exposures; one set of weights shared by all stocks. `ca_deep_*` uses ReLU layers (16, 8);
-  `ca_linear_k3` has no hidden layer (the instrumented-PCA cousin).
+  exposures; one set of weights shared by all stocks. `ca_deep_*` has one ReLU hidden layer of 16 units;
+  `ca_linear_k3` and `ca_linear_k5` have no hidden layer (the instrumented-PCA cousin).
 - **Factor layer**: one linear map from P = 22 managed portfolios `x_s = (Z'Z + ridge)^-1 Z'r_{s+1}`
   to K factors. There is no intercept, so predictability can only flow through exposures.
 - **Training**: next-week return `r_{s+1} ≈ β(z_s)·f_{s+1}`, squared error, on the latest 156 weeks
@@ -130,15 +130,17 @@ Adding the constant (the lecture's "94 characteristics + constant") fixed it.
 | **ledoit_wolf** | 1.716 | – | 22.7% | 15.0% | 1.51 | 276 | 0.08 |
 | pca_k3 | 1.797 | +0.081 (1.66) | 25.1% | 16.2% | 1.55 | 464 | 0.05 |
 | pca_k5 | 1.786 | +0.070 (1.33) | 25.4% | 16.4% | 1.55 | 472 | 0.05 |
-| ca_linear_k3 | **1.853** | **+0.137 (5.71)** | 23.0% | 17.3% | 1.33 | 347 | 0.22 |
-| ca_deep_k3 | 1.820 | +0.104 (3.95) | 23.9% | 17.4% | 1.37 | 304 | 0.22 |
-| ca_deep_k5 | 1.843 | +0.127 (5.33) | 23.6% | 17.8% | **1.32** | 271 | 0.22 |
+| ca_linear_k3 | 1.853 | +0.137 (5.71) | 23.0% | 17.3% | 1.33 | 347 | 0.22 |
+| ca_linear_k5 | **1.869** | **+0.153 (6.52)** | 23.4% | 18.1% | **1.30** | 354 | 0.24 |
+| ca_deep_k3 | 1.836 | +0.120 (4.71) | 23.9% | 17.6% | 1.36 | 321 | 0.23 |
+| ca_deep_k5 | 1.851 | +0.135 (5.42) | 24.1% | 18.4% | 1.31 | 360 | 0.25 |
 
 Log-likelihood is the mean-zero Gaussian log-likelihood of the next holding period's realized returns
 under the model's weekly covariance, averaged per name and over 107 weeks. Paired differences use
 the same weeks; t-stats treat weeks as independent, which flatters them somewhat.
-CA vs PCA: +0.055 (t = 1.54) for linear K = 3 and +0.057 (t = 1.39) for deep K = 5, not significant;
-the deep network is worse than the linear one at K = 3 (−0.033, t = −5.1).
+CA vs PCA: +0.055 (t = 1.54) for linear K = 3, +0.039 (t = 1.14) for deep K = 3 and +0.065 (t = 1.67) for deep K = 5,
+not significant, and +0.084 (t = 2.00) for linear K = 5, borderline before any multiple-comparison correction;
+the one-hidden-layer network is worse than the linear one at K = 3 (−0.017, t = −3.5) and K = 5 (−0.019, t = −3.8).
 
 ### Alpha × risk-model grid (net Sharpe)
 
@@ -149,11 +151,12 @@ the deep network is worse than the linear one at K = 3 (−0.033, t = −5.1).
 | pca_k3 | 0.363 | 0.188 | 0.217 | 0.232 |
 | pca_k5 | 0.350 | 0.204 | 0.236 | 0.271 |
 | ca_linear_k3 | 0.382 | 0.195 | 0.236 | 0.225 |
-| ca_deep_k3 | 0.302 | 0.115 | 0.181 | 0.196 |
-| ca_deep_k5 | 0.356 | 0.160 | 0.238 | 0.256 |
+| ca_linear_k5 | 0.373 | 0.196 | 0.271 | 0.234 |
+| ca_deep_k3 | 0.322 | 0.187 | 0.249 | 0.222 |
+| ca_deep_k5 | 0.245 | 0.141 | 0.210 | 0.223 |
 
 Equal weight (no risk model) is 0.422 in every row. No risk model differs from Ledoit-Wolf
-significantly in any column (smallest Holm-adjusted p within a portfolio is 0.47).
+significantly in any column (smallest Holm-adjusted p within a portfolio is 0.55).
 
 ### What the risk-model results say
 
@@ -166,11 +169,56 @@ significantly in any column (smallest Holm-adjusted p within a portfolio is 0.47
   optimizer holds about 50 names whatever the covariance. A singular sample covariance performs
   like Ledoit-Wolf (0.356 vs 0.355), the clearest sign the risk model is not the binding input.
 - **The CA covariance changes every week**, because `B_t` follows the features. Minimum-variance
-  turnover is 0.22 vs 0.08 for Ledoit-Wolf, a cost drag at 10 bps.
+  turnover is 0.22 to 0.25 vs 0.08 for Ledoit-Wolf, a cost drag at 10 bps.
 - **A deeper network did not help**: the linear beta map had a better likelihood than the ReLU
   network at K = 3, in line with the lecture's warning that flexibility fits noise in returns.
 - All ordering of risk models by Sharpe is within noise; in particular the best Sharpe cells
-  (`pca_k5` for the GRU, `ca_linear_k3` for minimum variance) should not be read as winners.
+  (`pca_k5` for the GRU, `ca_linear_k5` for the MLP, `ca_linear_k3` for minimum variance) should not be read as winners.
+
+### Sensitivity to the position cap (4% and 5%)
+
+The 2% stock cap comes from the course baseline (`max_weight = 0.02`). On 100 stocks it forces about 50 holdings, so
+`python scripts/run_covariance.py --max-weight 0.04` and `--max-weight 0.05` reran the whole alpha x risk-model grid with
+the same saved alpha scores (outputs in `results_rose/covariance_cap4/` and `covariance_cap5/`). Cap is a sensitivity,
+not a selection: the main results stay at 2%.
+
+| Cap | Names held (GRU) | GRU Sharpe | MLP | ML ensemble | Min variance | Equal weight |
+|---|---:|---:|---:|---:|---:|---:|
+| 2% | 53 | 0.205 | 0.176 | 0.131 | 0.355 | 0.422 |
+| 4% | 30 | 0.279 | 0.134 | 0.165 | 0.358 | 0.422 |
+| 5% | 26 | 0.390 | 0.132 | 0.245 | 0.371 | 0.422 |
+
+(Ledoit-Wolf risk model.) Findings:
+
+- **Signals:** the GRU's mean-return edge over the ML ensemble is +1.7%, +2.7% and +3.5% a year at 2%, 4% and 5%, with 95%
+  intervals that all include zero (5%: [-2.8%, +10.0%]); versus equal weight it stays negative (-7.2%, -5.8%, -3.3%, none significant
+  after Holm). A concentrated 26-name book amplifies luck as well as skill, so the GRU's 0.390 should not be read as a discovery.
+- **Risk models matter more with room to act:** the Sharpe range across the eight risk models for the GRU grows from 0.07 (2%) to
+  0.13 (4%) and 0.23 (5%), and minimum-variance realized volatility under Ledoit-Wolf falls from 22.7% to 19.5% and 19.0%.
+- **But better likelihood still does not mean less realized risk:** at 5% the sample and Ledoit-Wolf minimum-variance books have the
+  lowest realized volatility (18.7% and 19.0%), the autoencoders 20.4-21.9%, PCA the highest (23.2-24.0%).
+- The closest thing to a risk-model effect is PCA hurting the GRU at 5% (-3.5% a year for K = 3, raw p = 0.013; -4.7% for K = 5,
+  raw p = 0.009), which does not survive the Holm adjustment (0.08 and 0.07).
+- Turnover rises with the cap (GRU 0.16 -> 0.27, MLP 0.29 -> 0.52), a cost drag at 10 bps.
+
+### Sensitivity to the number of factors (K = 7)
+
+A check at K = 7 (`python scripts/run_covariance.py --k-check 7`, outputs in `results_rose/covariance_k7/`) shows no benefit
+from more factors:
+
+| K | PCA log-lik | AE linear log-lik | AE deep log-lik |
+|---|---:|---:|---:|
+| 3 | 1.797 | 1.853 | 1.836 |
+| 5 | 1.786 | 1.869 | 1.851 |
+| 7 | 1.784 | 1.873 | 1.856 |
+
+- PCA's likelihood is flat to slightly worse as K grows (the first 3, 5 and 7 components explain 48%, 55% and 60% of variance).
+  The autoencoders gain only about 0.004 to 0.005 from K = 5 to K = 7, far inside the noise.
+- At K = 7 the autoencoders still beat Ledoit-Wolf (linear +0.157, t = 6.7; deep +0.140, t = 5.6) while PCA does not
+  (+0.068, t = 1.3); linear AE vs PCA is +0.088 (t = 2.1).
+- Portfolio Sharpe is again unchanged within noise (GRU: PCA 0.236, AE linear 0.214, AE deep 0.214
+  vs Ledoit-Wolf 0.205); the smallest Holm-adjusted p-value is 0.91.
+- K was fixed at 3 and 5 in advance and not chosen on the test period; K = 7 is reported as a sensitivity, not a selection.
 
 ## Limitations
 

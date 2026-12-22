@@ -30,42 +30,51 @@ fig.tight_layout()
 fig.savefig(OUT / "equity.png")
 plt.close(fig)
 
-# 2. Ablations: IC and Sharpe against the random-score null ------------------------------------
+# 2. Ablations: rank IC (main slide) and Sharpe vs the random-score null (backup) --------------------
 sig = pd.read_csv(ROOT / "results_rose/ablation/signal_ablation.csv", index_col=0)
 perf = pd.read_csv(ROOT / "results_rose/ablation/performance.csv", index_col=0)
+# The no-refit variant was run but is left out of the slides (see results_rose/REPORT.md).
 labels = {"full": "Full GRU", "drop_momentum": "- momentum", "drop_reversal": "- reversal",
           "drop_volatility": "- volatility", "drop_technical": "- technical",
           "drop_factor_betas": "- factor betas", "mse_loss": "MSE loss",
           "permuted_labels": "Shuffled labels\n(null control)"}
 order = list(labels)[::-1]
 se = sig.ensemble_ic_std / np.sqrt(sig.ensemble_ic_dates)
-fig, (a1, a2) = plt.subplots(1, 2, figsize=(8.0, 3.7), sharey=True)
 y = np.arange(len(order))
 colors = [RED if k == "permuted_labels" else BLUE if k == "full" else GREY for k in order]
-a1.barh(y, sig.loc[order, "ensemble_mean_rank_ic"], xerr=1.96 * se.loc[order], color=colors, alpha=.9,
-        error_kw=dict(lw=1.2, capsize=2))
-a1.axvline(0, color="black", lw=.8)
-a1.set_yticks(y, [labels[k] for k in order])
-a1.set_xlabel("Mean weekly rank IC (95% CI)")
-null = perf[perf.index.str.startswith("random_")].Sharpe
-a2.axvspan(null.min(), null.max(), color=ORANGE, alpha=.18, label="Random scores: range")
-a2.axvspan(null.mean() - null.std(), null.mean() + null.std(), color=ORANGE, alpha=.35, label="Random scores: mean $\\pm$ 1 sd")
-a2.scatter(perf.loc[order, "Sharpe"], y, color=colors, zorder=3, s=45)
-a2.set_xlabel("Net Sharpe ratio")
-a2.legend(frameon=False, fontsize=8, loc="lower center", bbox_to_anchor=(.5, 1.0), ncol=2)
+
+fig, ax = plt.subplots(figsize=(5.6, 3.1))
+ax.barh(y, sig.loc[order, "ensemble_mean_rank_ic"], xerr=1.96 * se.loc[order], color=colors, alpha=.9,
+        error_kw=dict(lw=1.3, capsize=2.5))
+ax.axvline(0, color="black", lw=.9)
+ax.axvline(sig.loc["full", "ensemble_mean_rank_ic"], color=BLUE, lw=1, ls=":")
+ax.set_yticks(y, [labels[k] for k in order], fontsize=10)
+ax.set_xlabel("Mean weekly rank IC over 107 test weeks (bars: 95% CI)", fontsize=10)
 fig.tight_layout()
 fig.savefig(OUT / "ablation.png")
+plt.close(fig)
+
+null = perf[perf.index.str.startswith("random_")].Sharpe
+fig, ax = plt.subplots(figsize=(7.0, 3.5))
+ax.axvspan(null.min(), null.max(), color=ORANGE, alpha=.18, label="20 random-score portfolios: range")
+ax.axvspan(null.mean() - null.std(), null.mean() + null.std(), color=ORANGE, alpha=.35, label="mean $\\pm$ 1 sd")
+ax.scatter(perf.loc[order, "Sharpe"], y, color=colors, zorder=3, s=55)
+ax.set_yticks(y, [labels[k] for k in order], fontsize=10)
+ax.set_xlabel("Net Sharpe ratio", fontsize=10)
+ax.legend(frameon=False, fontsize=9, loc="lower center", bbox_to_anchor=(.5, 1.0), ncol=2)
+fig.tight_layout()
+fig.savefig(OUT / "ablation_sharpe.png")
 plt.close(fig)
 
 # 3. Risk models: out-of-sample likelihood gain over Ledoit-Wolf --------------------------------
 ll = pd.read_csv(ROOT / "results_rose/covariance/loglik_by_week.csv", parse_dates=["signal_date"])
 wide = ll.pivot(index="signal_date", columns="risk_model", values="loglik_per_name")
 names = {"pca_k3": "PCA K=3", "pca_k5": "PCA K=5", "ca_linear_k3": "AE linear\nK=3",
-         "ca_deep_k3": "AE deep\nK=3", "ca_deep_k5": "AE deep\nK=5"}
+         "ca_linear_k5": "AE linear\nK=5", "ca_deep_k3": "AE deep\nK=3", "ca_deep_k5": "AE deep\nK=5"}
 diff = pd.DataFrame({k: wide[k] - wide["ledoit_wolf"] for k in names})
 mean, se = diff.mean(), diff.std(ddof=1) / np.sqrt(len(diff))
 fig, ax = plt.subplots(figsize=(5.4, 3.3))
-colors = [GREY, GREY, BLUE, BLUE, BLUE]
+colors = [GREY, GREY, BLUE, BLUE, BLUE, BLUE]
 ax.bar(range(len(names)), mean, yerr=1.96 * se, color=colors, capsize=3, alpha=.9)
 ax.axhline(0, color="black", lw=.8)
 ax.set_xticks(range(len(names)), list(names.values()), fontsize=9)
@@ -77,13 +86,13 @@ plt.close(fig)
 # 4. Same alpha, different risk model: Sharpe barely moves -------------------------------------
 cp = pd.read_csv(ROOT / "results_rose/covariance/performance.csv")
 grid = cp.pivot_table(index="risk_model", columns="strategy", values="Sharpe")
-order = ["sample", "ledoit_wolf", "pca_k3", "pca_k5", "ca_linear_k3", "ca_deep_k3", "ca_deep_k5"]
+order = ["sample", "ledoit_wolf", "pca_k3", "pca_k5", "ca_linear_k3", "ca_linear_k5", "ca_deep_k3", "ca_deep_k5"]
 fig, ax = plt.subplots(figsize=(5.4, 3.3))
 for col, color, label in [("gru_12w_ens", BLUE, "GRU 12w"), ("mlp_ens", GREEN, "MLP"), ("ml_ensemble", GREY, "ML ensemble"),
                           ("min_variance", PURPLE, "No signal (min var)")]:
     ax.plot(range(len(order)), grid.loc[order, col], "o-", color=color, label=label, lw=1.8)
 ax.axhline(grid.loc["ledoit_wolf", "equal_weight"], color=ORANGE, ls="--", label="Equal weight")
-ax.set_xticks(range(len(order)), ["sample", "Ledoit-\nWolf", "PCA\nK=3", "PCA\nK=5", "AE lin\nK=3", "AE deep\nK=3", "AE deep\nK=5"], fontsize=9)
+ax.set_xticks(range(len(order)), ["sample", "Ledoit-\nWolf", "PCA\nK=3", "PCA\nK=5", "AE lin\nK=3", "AE lin\nK=5", "AE deep\nK=3", "AE deep\nK=5"], fontsize=9)
 ax.set_ylabel("Net Sharpe")
 ax.legend(frameon=False, fontsize=8, ncol=3, loc="lower center", bbox_to_anchor=(.5, 1.0))
 fig.tight_layout()

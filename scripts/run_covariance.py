@@ -21,12 +21,20 @@ parser = argparse.ArgumentParser()
 parser.add_argument("--signals", default="results", help="folder with predictions.csv.gz and timing_audit.csv")
 parser.add_argument("--output", default="results_rose/covariance")
 parser.add_argument("--seeds", type=int, default=3)
+parser.add_argument("--k-check", type=int, default=None,
+                    help="sensitivity run: Ledoit-Wolf plus PCA and both autoencoders at this K only")
+parser.add_argument("--max-weight", type=float, default=None,
+                    help="sensitivity run: per-stock cap (default 0.02, the course baseline value)")
 parser.add_argument("--smoke", action="store_true")
 args = parser.parse_args()
 
-config = Config()
+config = Config() if args.max_weight is None else replace(Config(), max_weight=args.max_weight)
 if args.smoke:
     config = replace(config, test_end="2018-11-23", bootstrap_samples=99)
+if args.max_weight and args.output == "results_rose/covariance":
+    args.output = f"results_rose/covariance_cap{round(args.max_weight * 100)}"
+if args.k_check and args.output == "results_rose/covariance":
+    args.output = f"results_rose/covariance_k{args.k_check}"
 out = ROOT / (args.output + ("_smoke" if args.smoke else ""))
 out.mkdir(parents=True, exist_ok=True)
 seeds = (42, 7, 2026, 11, 99)[:args.seeds] if not args.smoke else (42,)
@@ -57,8 +65,14 @@ for step in range(len(test_ids)):
 risk_models = [SampleRisk(), LedoitWolfRisk(),
                PCAFactorRisk(panel, k=3), PCAFactorRisk(panel, k=5),
                ConditionalAutoencoderRisk(panel, k=3, hidden=(), seeds=seeds, name="ca_linear_k3"),
-               ConditionalAutoencoderRisk(panel, k=3, hidden=(16, 8), seeds=seeds, name="ca_deep_k3"),
-               ConditionalAutoencoderRisk(panel, k=5, hidden=(16, 8), seeds=seeds, name="ca_deep_k5")]
+               ConditionalAutoencoderRisk(panel, k=5, hidden=(), seeds=seeds, name="ca_linear_k5"),
+               ConditionalAutoencoderRisk(panel, k=3, hidden=(16,), seeds=seeds, name="ca_deep_k3"),
+               ConditionalAutoencoderRisk(panel, k=5, hidden=(16,), seeds=seeds, name="ca_deep_k5")]
+if args.k_check:
+    k = args.k_check
+    risk_models = [LedoitWolfRisk(), PCAFactorRisk(panel, k=k),
+                   ConditionalAutoencoderRisk(panel, k=k, hidden=(), seeds=seeds, name=f"ca_linear_k{k}"),
+                   ConditionalAutoencoderRisk(panel, k=k, hidden=(16,), seeds=seeds, name=f"ca_deep_k{k}")]
 strategies = ["ml_ensemble", "mlp_ens", "gru_12w_ens"]
 
 bts, audits, risks, perfs, fit_info = [], [], [], [], []
@@ -102,7 +116,12 @@ loglik.to_csv(out / "loglik_by_week.csv", index=False)
 wide = loglik.pivot(index="signal_date", columns="risk_model", values="loglik_per_name")[order]
 pairs = [(m, "ledoit_wolf") for m in order if m not in ("ledoit_wolf", "sample")]
 pairs += [("ca_linear_k3", "pca_k3"), ("ca_deep_k3", "pca_k3"), ("ca_deep_k5", "pca_k5"),
-          ("ca_deep_k3", "ca_linear_k3")]
+          ("ca_linear_k5", "pca_k5"), ("ca_deep_k3", "ca_linear_k3"), ("ca_deep_k5", "ca_linear_k5")]
+pairs = [(a, b) for a, b in pairs if a in wide.columns and b in wide.columns]
+if args.k_check:
+    k = args.k_check
+    pairs = [(f"pca_k{k}", "ledoit_wolf"), (f"ca_linear_k{k}", "ledoit_wolf"), (f"ca_deep_k{k}", "ledoit_wolf"),
+             (f"ca_linear_k{k}", f"pca_k{k}"), (f"ca_deep_k{k}", f"pca_k{k}"), (f"ca_deep_k{k}", f"ca_linear_k{k}")]
 rows = []
 for a, b in pairs:
     d = (wide[a] - wide[b]).dropna()
