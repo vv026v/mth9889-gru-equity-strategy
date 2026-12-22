@@ -91,6 +91,11 @@ These exploratory experiments preserve the original results and presentation:
 - [Combined Chinese findings and presentation guidance](docs/SENSITIVITY_FINDINGS_ZH.md).
 - [Team main walkthrough in Chinese](docs/MAIN_WALKTHROUGH_ZH.md): the team's existing
   work at `057b532`, excluding the new sensitivity studies.
+- **Training × allocation combinations:** four saved training configurations, three
+  allocation rules, and matched ML/MLP/GRU comparisons.
+  [Chinese findings](docs/COMBINATION_FINDINGS_ZH.md), [all results](results_combinations/REPORT_ZH.md),
+  [design](docs/COMBINATION_STUDY_PLAN.md). Run `python scripts/run_combination_study.py`
+  then `python scripts/summarize_combinations.py`.
 - **Exponential training-date weights:** one- and three-year histories, uniform weights
   versus 13- and 26-week half-lives, fixed validation and portfolio rules.
   [Chinese findings](docs/EMA_FINDINGS_ZH.md), [full results](results_ema_training/REPORT_ZH.md),
