@@ -2,7 +2,7 @@
 
 Checked on 22 December 2026 (macOS arm64). Short version: every analysis that reads saved outputs reproduces exactly; anything that retrains a neural network reproduces exactly only in the same software environment. The qualitative conclusions do not change across environments, but individual Sharpe ratios can move by 0.05 to 0.13.
 
-## What reproduces exactly (byte-identical or within 1e-12)
+## What reproduces exactly (identical or same to the precision checked)
 
 | Check | Command | Result |
 |---|---|---|
@@ -11,7 +11,7 @@ Checked on 22 December 2026 (macOS arm64). Short version: every analysis that re
 | Sector-matched control | `python scripts/run_sector_control.py` | identical; built-in validation passes |
 | Combination, EMA, sensitivity summaries | `scripts/summarize_*.py` | numbers match the earlier documents |
 | Autoencoder / risk-model study, same environment | `python scripts/run_covariance.py` | max difference 0.0 |
-| Current code versus code at the time the main results were committed (`13cbbd7`), same environment | `python scripts/run_experiment.py` | identical to the last digit |
+| Current code versus code at the time the main results were committed (`13cbbd7`), same environment | `python scripts/run_experiment.py` | same net Sharpe (to 3 decimals) for all 13 strategies |
 | Unit tests | `python -m pytest -q` | 54 pass |
 
 The last line of the middle block matters: the ablation and risk-model additions and the merged studies did not change the default pipeline.
