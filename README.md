@@ -5,7 +5,7 @@ better than a tree ensemble or an MLP, once the scores go through a realistic lo
 with costs? Everything runs walk-forward with leakage-aware timing on 100 stocks, November 2018 to
 November 2020 (107 weekly holding periods, 9 refits).
 
-**This branch (`lding`) is v2.** A review of the v1 outputs (branch `main`) found that the portfolio
+**`main` holds the v2 pipeline** (the v1 reference run is kept in `results/v1_original_spec/`). A review of the v1 outputs found that the portfolio
 optimizer was saturated, the ElasticNet was constant half the time, the neural nets were early-stopping
 on noise, and there was no naive benchmark. v2 fixes the measurement and keeps the data, universe,
 features, label and timing unchanged. The v2 design was committed and pushed (`249c6bd`) before the v2
@@ -84,7 +84,10 @@ with torch. The project solves with Clarabel, so `pip uninstall osqp` fixes it.
 On GitHub, **Actions → Run equity research → Run workflow** reruns everything on a Linux runner,
 verifies it, and commits the results to the branch you ran it from.
 
-## Additional sensitivity studies (branch `vv_tmp`)
+What reproduces exactly, and how far results move across machines and library versions, is in
+[docs/REPRODUCIBILITY.md](docs/REPRODUCIBILITY.md).
+
+## Additional sensitivity studies
 
 These exploratory experiments preserve the original results and presentation:
 
@@ -120,7 +123,7 @@ the 1-year variant has 25 initial training weeks plus 26 validation weeks and a
 purge gap, before refitting on all 52 matured weeks. These are not unseen-test
 confirmatory results.
 
-## Rose extension (branch `Rose`)
+## GRU ablations and risk models
 
 GRU ablations (feature groups, loss, refit, permuted-label control, random-score null) and a
 conditional-autoencoder factor covariance compared with sample, Ledoit-Wolf and PCA risk models.

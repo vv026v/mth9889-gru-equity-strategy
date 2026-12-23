@@ -59,5 +59,5 @@ No existing branch, baseline result directory, notebook, or deck is overwritten.
 ## Outputs
 
 New scripts, tests, plans and `results_training_windows/`, `results_simple_allocation/`
-only, on `vv_tmp`. Generate Chinese reports and figures suitable for discussing
+only. Generate English reports and figures suitable for discussing
 or adding a backup slide. Raw course data and checkpoints stay ignored.

@@ -1,6 +1,6 @@
-# Rose extension: GRU ablations and a conditional-autoencoder risk model
+# GRU ablations and a conditional-autoencoder risk model
 
-Branch `Rose`, built on v2 (`lding`). Two additions that the assignment asks for and v2 lacked:
+Built on the v2 pipeline. Two additions that the assignment asks for and v2 lacked:
 
 1. **Ablation studies of the 12-week GRU alpha model** — which components matter, with a
    permuted-label control and a random-score null (`results_ablation_risk/ablation/`).
