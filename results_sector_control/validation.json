@@ -1,0 +1,36 @@
+{
+  "test_weeks": 107,
+  "stocks": 100,
+  "signal_start": "2018-11-02",
+  "signal_end": "2020-11-13",
+  "entry_start": "2018-11-05",
+  "exit_end": "2020-11-23",
+  "cost_bps": 10.0,
+  "max_weight": 0.02,
+  "sector_cap": 0.25,
+  "bootstrap_samples": 2000,
+  "block_weeks": 8,
+  "seed": 42,
+  "saved_portfolio_reproduction": [
+    {
+      "strategy": "gru_12w_ens",
+      "max_abs_weekly_return_difference": 6.38378239159465e-16
+    },
+    {
+      "strategy": "equal_weight",
+      "max_abs_weekly_return_difference": 9.80118763926896e-17
+    }
+  ],
+  "sector_weights_preserved": true,
+  "equal_within_each_sector": true,
+  "weight_constraints_passed": true,
+  "matches_archived_ppt_metrics": true,
+  "initial_and_terminal_costs_included": true,
+  "exploratory_selected_on_same_test_period": true,
+  "p_value_scope": "Unadjusted paired mean-return tests; not Sharpe p-values",
+  "input_sha256": {
+    "results_combinations/1y_uniform/rank_proportional/weights.csv.gz": "04678104602717a4b04d50c6a726ba396729ce6ebda9842eb576245ccd5f9557",
+    "results_combinations/1y_uniform/rank_proportional/backtest.csv.gz": "c7798837e808e3b9ddd4d8fe68926fbe9b5a7e22a1ddf04e0816cdd54224467d",
+    "slides/data/additional_holdings.csv": "f0c9ca59c8ba51dc7fa27916cc870b3dc41e92917492a06975f13c615f3fecf7"
+  }
+}

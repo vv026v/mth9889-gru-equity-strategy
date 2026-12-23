@@ -108,6 +108,10 @@ These exploratory experiments preserve the original results and presentation:
 - **Simple allocations:** rank-proportional and shifted-score-proportional weights
   compared with mean-variance on the same saved main signals, caps and costs.
   [Report](results_simple_allocation/REPORT.md).
+- **Sector-matched control used in the PPT:** retain the best GRU's sector weights
+  and equal-weight stocks within each sector. Run `python scripts/run_sector_control.py`;
+  [reproduction instructions and results](results_sector_control/README.md) include
+  the 0.442 versus 0.437 Sharpe comparison, weekly holdings and paired tests.
 - [Design and caveats](docs/WINDOW_ALLOCATION_STUDY_PLAN.md).
 
 Run `python scripts/run_sensitivity_study.py --part histories` or `--part allocations`.
