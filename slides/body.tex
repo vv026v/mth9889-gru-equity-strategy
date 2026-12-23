@@ -196,7 +196,7 @@
     \end{column}
     \begin{column}{0.32\textwidth}
       \begin{card}[oired]{Reading}
-        Every interval contains zero. Ordering of the learned models changes with seed, machine and universe.
+        \raggedright Every interval contains zero. Ordering of the learned models changes with seed, machine and universe.
       \end{card}
       {\scriptsize 95\% paired block bootstrap, Holm-adjusted. A: model vs ML baseline. B: signal vs its own zero-alpha portfolio.}
     \end{column}
@@ -537,7 +537,7 @@
 
   \normalsize Random scores (20 draws): Sharpe mean 0.13, sd 0.07, range 0.03--0.28.
 
-  {\scriptsize A no-refit variant was also run (see \texttt{results\_rose/REPORT.md}); it is left out here, but the Holm adjustment counts it.}
+  {\scriptsize A no-refit variant was also run (see \texttt{results\_ablation\_risk/REPORT.md}); it is left out here, but the Holm adjustment counts it.}
   \note{Backup. None of the paired IC differences is significant after correction; the largest in absolute terms is the MSE loss, with a t of 1.45. Dropping technical features has an unadjusted mean-return p-value of 0.009, adjusted 0.07, with no matching IC difference. A no-refit variant was also run and is in the report; it is left off the slide, but the multiple-comparison adjustment counts it. The full GRU here uses five seeds, so its Sharpe of 0.12 differs from the three-seed 0.21 in the main results; changing the ensemble composition moves Sharpe by about 0.08.}
 \end{frame}
 
