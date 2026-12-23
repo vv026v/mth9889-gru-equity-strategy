@@ -348,7 +348,7 @@
     In a noisy test, higher Sharpe needs validation against null controls and benchmarks. Tuning improves some backtests, but a reliable edge over equal weight remains unproven.
   \end{card}
   \vfill
-  {\tiny \textbf{Limits:} 107 weeks, survivor universe, design refined on this test period. \textbf{Next:} longer point-in-time sample, looser cap. Built on the course baseline (O.~Missaoui); AI assistance was used, see the course disclosure policy. Code: \texttt{mth9889-gru-equity-strategy}.}
+  {\tiny \textbf{Limits:} 107 weeks, survivor universe, design refined on this test period. \textbf{Next:} longer point-in-time sample, looser cap. Built on the course baseline (O.~Missaoui). Code: \texttt{mth9889-gru-equity-strategy}.}
   \note{\textbf{[Yueqi] (0:45)} To conclude. First, memory added almost nothing measurable in our implementation: the GRU is indistinguishable from a model trained on shuffled labels. Second, the original models trail equal weight. Tuning can lift backtest results, and even the best explored GRU is similar to equal weight, with Sharpe 0.437 versus 0.422, but that configuration was chosen after seeing this test period and the gain is not statistically significant. Third, the autoencoder forecasts risk better, but not under tight caps. Perhaps our limits are a short sample, a survivor universe and a design refined on this test period; a longer, point-in-time test could improve the results. Thank you; we are happy to take questions.}
 \end{frame}
 
