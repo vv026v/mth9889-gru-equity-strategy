@@ -120,7 +120,7 @@ confirmatory results.
 
 GRU ablations (feature groups, loss, refit, permuted-label control, random-score null) and a
 conditional-autoencoder factor covariance compared with sample, Ledoit-Wolf and PCA risk models.
-Read [results_rose/REPORT.md](results_rose/REPORT.md). Reproduce with
+Read [results_ablation_risk/REPORT.md](results_ablation_risk/REPORT.md). Reproduce with
 `python scripts/run_ablations.py --seeds 5` and `python scripts/run_covariance.py`.
 
 ## Why the GRU did not help (diagnostics)

@@ -31,9 +31,9 @@ fig.savefig(OUT / "equity.png")
 plt.close(fig)
 
 # 2. Ablations: rank IC (main slide) and Sharpe vs the random-score null (backup) --------------------
-sig = pd.read_csv(ROOT / "results_rose/ablation/signal_ablation.csv", index_col=0)
-perf = pd.read_csv(ROOT / "results_rose/ablation/performance.csv", index_col=0)
-# The no-refit variant was run but is left out of the slides (see results_rose/REPORT.md).
+sig = pd.read_csv(ROOT / "results_ablation_risk/ablation/signal_ablation.csv", index_col=0)
+perf = pd.read_csv(ROOT / "results_ablation_risk/ablation/performance.csv", index_col=0)
+# The no-refit variant was run but is left out of the slides (see results_ablation_risk/REPORT.md).
 labels = {"full": "Full GRU", "drop_momentum": "drop momentum", "drop_reversal": "drop reversal",
           "drop_volatility": "drop volatility", "drop_technical": "drop technical",
           "drop_factor_betas": "drop factor betas", "mse_loss": "MSE loss",
@@ -67,7 +67,7 @@ fig.savefig(OUT / "ablation_sharpe.png")
 plt.close(fig)
 
 # 3. Risk models: out-of-sample likelihood gain over Ledoit-Wolf --------------------------------
-ll = pd.read_csv(ROOT / "results_rose/covariance/loglik_by_week.csv", parse_dates=["signal_date"])
+ll = pd.read_csv(ROOT / "results_ablation_risk/covariance/loglik_by_week.csv", parse_dates=["signal_date"])
 wide = ll.pivot(index="signal_date", columns="risk_model", values="loglik_per_name")
 names = {"pca_k3": "PCA\nK=3", "pca_k5": "PCA\nK=5", "ca_linear_k3": "AE lin\nK=3",
          "ca_linear_k5": "AE lin\nK=5", "ca_deep_k3": "AE deep\nK=3", "ca_deep_k5": "AE deep\nK=5"}
@@ -84,7 +84,7 @@ fig.savefig(OUT / "loglik.png")
 plt.close(fig)
 
 # 4. Same alpha, different risk model: Sharpe barely moves -------------------------------------
-cp = pd.read_csv(ROOT / "results_rose/covariance/performance.csv")
+cp = pd.read_csv(ROOT / "results_ablation_risk/covariance/performance.csv")
 grid = cp.pivot_table(index="risk_model", columns="strategy", values="Sharpe")
 order = ["sample", "ledoit_wolf", "pca_k3", "pca_k5", "ca_linear_k3", "ca_linear_k5", "ca_deep_k3", "ca_deep_k5"]
 fig, ax = plt.subplots(figsize=(4.6, 2.9))

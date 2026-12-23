@@ -3,10 +3,10 @@
 Branch `Rose`, built on v2 (`lding`). Two additions that the assignment asks for and v2 lacked:
 
 1. **Ablation studies of the 12-week GRU alpha model** — which components matter, with a
-   permuted-label control and a random-score null (`results_rose/ablation/`).
+   permuted-label control and a random-score null (`results_ablation_risk/ablation/`).
 2. **A deep-learning covariance estimate** — a conditional autoencoder factor model from the
    Deep Factor Models lecture, compared with sample, Ledoit-Wolf and PCA risk models inside the
-   same optimizer (`results_rose/covariance/`).
+   same optimizer (`results_ablation_risk/covariance/`).
 
 Everything uses the v2 data, universe, features, labels, execution timing, caps (2% stock,
 25% sector), 10 bps costs and 107 test weeks (execution 2018-11-05 to liquidation 2020-11-23).
@@ -179,7 +179,7 @@ significantly in any column (smallest Holm-adjusted p within a portfolio is 0.55
 
 The 2% stock cap comes from the course baseline (`max_weight = 0.02`). On 100 stocks it forces about 50 holdings, so
 `python scripts/run_covariance.py --max-weight 0.04` and `--max-weight 0.05` reran the whole alpha x risk-model grid with
-the same saved alpha scores (outputs in `results_rose/covariance_cap4/` and `covariance_cap5/`). Cap is a sensitivity,
+the same saved alpha scores (outputs in `results_ablation_risk/covariance_cap4/` and `covariance_cap5/`). Cap is a sensitivity,
 not a selection: the main results stay at 2%.
 
 | Cap | Names held (GRU) | GRU Sharpe | MLP | ML ensemble | Min variance | Equal weight |
@@ -203,7 +203,7 @@ not a selection: the main results stay at 2%.
 
 ### Sensitivity to the number of factors (K = 7)
 
-A check at K = 7 (`python scripts/run_covariance.py --k-check 7`, outputs in `results_rose/covariance_k7/`) shows no benefit
+A check at K = 7 (`python scripts/run_covariance.py --k-check 7`, outputs in `results_ablation_risk/covariance_k7/`) shows no benefit
 from more factors:
 
 | K | PCA log-lik | AE linear log-lik | AE deep log-lik |
@@ -242,7 +242,7 @@ python scripts/run_ablations.py --seeds 5             # about 19 minutes
 python scripts/run_covariance.py                      # about 2 minutes
 ```
 
-Outputs: `results_rose/ablation/{signal_ablation,performance,significance_vs_full,random_null_summary,weekly_ic,training_log}.csv`
-and `results_rose/covariance/{risk_quality,performance,loglik_paired,significance_vs_ledoit_wolf,loglik_by_week,fit_info}.csv`.
+Outputs: `results_ablation_risk/ablation/{signal_ablation,performance,significance_vs_full,random_null_summary,weekly_ic,training_log}.csv`
+and `results_ablation_risk/covariance/{risk_quality,performance,loglik_paired,significance_vs_ledoit_wolf,loglik_by_week,fit_info}.csv`.
 Code: `src/equity/ablation.py`, `src/equity/risk.py`, `tests/test_rose.py`, and small backward-compatible
 hooks in `config.py`, `models.py` and `experiment.py` (loss option, risk-model hook, predicted-volatility column).

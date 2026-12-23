@@ -79,7 +79,7 @@ flipped_2020 = [f for f in top if np.sign(wide.loc[f, "test_2020"]) != np.sign(w
 
 # Model-level signal, capacity and the shuffled-label control ---------------------------------------
 sm = pd.read_csv(ROOT / "results" / "signal_metrics.csv").set_index("model")
-abl = pd.read_csv(ROOT / "results_rose" / "ablation" / "signal_ablation.csv").set_index("variant")
+abl = pd.read_csv(ROOT / "results_ablation_risk" / "ablation" / "signal_ablation.csv").set_index("variant")
 gru = AlphaNet(len(panel.feature_names), hidden=config.hidden_size, kind="gru")
 mlp = AlphaNet(len(panel.feature_names), hidden=config.hidden_size, kind="mlp")
 n_params = {k: sum(p.numel() for p in m.parameters()) for k, m in (("gru", gru), ("mlp", mlp))}
@@ -129,7 +129,7 @@ for strategy in ("gru_12w_ens", "mlp_ens"):
     power.append(dict(comparison=f"{strategy} vs ml_ensemble", annual_mean_difference=r.annual_mean_difference,
                       tracking_error=r.tracking_error, information_ratio=ir, t_stat_now=ir * np.sqrt(weeks / 52),
                       years_for_t2_if_edge_is_real=(2 / ir) ** 2 if ir > 0 else np.nan))
-weekly_ic = pd.read_csv(ROOT / "results_rose" / "ablation" / "weekly_ic.csv", index_col=0)
+weekly_ic = pd.read_csv(ROOT / "results_ablation_risk" / "ablation" / "weekly_ic.csv", index_col=0)
 diff_sd = {c: (weekly_ic[c] - weekly_ic["full"]).std(ddof=1) for c in weekly_ic.columns if c != "full"}
 weeks_for = {c: (2 * s / 0.01) ** 2 for c, s in diff_sd.items()}  # detect a 0.01 IC gain at t = 2
 for c, n in weeks_for.items():
@@ -204,7 +204,7 @@ refit would see.
   {ml_members['xgboost']:.3f}); the MLP's seeds span {mlp_seeds.min():.3f}–{mlp_seeds.max():.3f}, wider than the
   gap between model families; and the GRU (IC {abl.loc['full', 'ensemble_mean_rank_ic']:.4f}) cannot be told
   apart from the same GRU trained on shuffled labels ({abl.loc['permuted_labels', 'ensemble_mean_rank_ic']:.4f};
-  `results_rose/REPORT.md`).
+  `results_ablation_risk/REPORT.md`).
 
 ## 2. The history was already in the features
 

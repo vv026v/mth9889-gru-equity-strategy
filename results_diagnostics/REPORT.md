@@ -28,7 +28,7 @@ refit would see.
   0.024); the MLP's seeds span 0.013–0.040, wider than the
   gap between model families; and the GRU (IC 0.0196) cannot be told
   apart from the same GRU trained on shuffled labels (0.0146;
-  `results_rose/REPORT.md`).
+  `results_ablation_risk/REPORT.md`).
 
 ## 2. The history was already in the features
 

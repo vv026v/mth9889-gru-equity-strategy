@@ -1,5 +1,5 @@
 """Ablations of the 12-week GRU alpha model (feature groups, loss, refit, permuted labels)
-plus a random-score null, all traded with the v2 optimizer. Output: results_rose/ablation/."""
+plus a random-score null, all traded with the v2 optimizer. Output: results_ablation_risk/ablation/."""
 from dataclasses import replace
 from pathlib import Path
 import argparse
@@ -20,7 +20,7 @@ from equity.signals import ic_summary
 parser = argparse.ArgumentParser()
 parser.add_argument("--seeds", type=int, default=3, help="seeds per variant (42, 7, 2026, 11, 99)")
 parser.add_argument("--random-draws", type=int, default=20)
-parser.add_argument("--output", default="results_rose/ablation")
+parser.add_argument("--output", default="results_ablation_risk/ablation")
 parser.add_argument("--smoke", action="store_true")
 args = parser.parse_args()
 

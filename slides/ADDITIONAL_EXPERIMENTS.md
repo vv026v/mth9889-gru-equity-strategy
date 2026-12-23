@@ -16,7 +16,7 @@ These slides summarize completed exploratory experiments. No models were retrain
 - First three rows: `../results_simple_allocation/performance.csv`, using fixed saved main predictions. Within each row only the allocation rule changes.
 - Fourth row: `../results_combinations/all_in_one.csv`, 1-year GRU. It is a different training run, explicitly labeled.
 - Rank weights are proportional to ranks 1…N; score weights are proportional to clipped cross-sectional z-scores +3.01. Both retain the 2% stock cap, 25% sector cap, fully invested long-only budget and costs. Implementation: `../src/equity/simple_allocation.py`.
-- Cap comparison: `../results_rose/covariance_cap4/performance.csv` and `covariance_cap5/performance.csv`, `gru_12w_ens` with `ledoit_wolf`. Saved main GRU scores are fixed. The values are 0.205, 0.279, 0.390 at 2%, 4%, 5% respectively.
+- Cap comparison: `../results_ablation_risk/covariance_cap4/performance.csv` and `covariance_cap5/performance.csv`, `gru_12w_ens` with `ledoit_wolf`. Saved main GRU scores are fixed. The values are 0.205, 0.279, 0.390 at 2%, 4%, 5% respectively.
 - Cap changes and alternative allocation rules are separate experiments. No combined 1-year × rank × 5%-cap result is asserted.
 - Equal-weight Sharpe remains 0.422. Original-model score changes and constraint changes should not be credited exclusively to GRU predictive skill.
 

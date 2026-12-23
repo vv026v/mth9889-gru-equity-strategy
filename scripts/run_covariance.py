@@ -1,6 +1,6 @@
 """Risk-model comparison: sample, Ledoit-Wolf, PCA factor and conditional-autoencoder factor
 covariances inside the same optimizer, crossed with the saved v2 alpha signals.
-Output: results_rose/covariance/."""
+Output: results_ablation_risk/covariance/."""
 from dataclasses import replace
 from pathlib import Path
 import argparse
@@ -19,7 +19,7 @@ from equity.risk import (AuditedRisk, ConditionalAutoencoderRisk, LedoitWolfRisk
 
 parser = argparse.ArgumentParser()
 parser.add_argument("--signals", default="results", help="folder with predictions.csv.gz and timing_audit.csv")
-parser.add_argument("--output", default="results_rose/covariance")
+parser.add_argument("--output", default="results_ablation_risk/covariance")
 parser.add_argument("--seeds", type=int, default=3)
 parser.add_argument("--k-check", type=int, default=None,
                     help="sensitivity run: Ledoit-Wolf plus PCA and both autoencoders at this K only")
@@ -31,10 +31,10 @@ args = parser.parse_args()
 config = Config() if args.max_weight is None else replace(Config(), max_weight=args.max_weight)
 if args.smoke:
     config = replace(config, test_end="2018-11-23", bootstrap_samples=99)
-if args.max_weight and args.output == "results_rose/covariance":
-    args.output = f"results_rose/covariance_cap{round(args.max_weight * 100)}"
-if args.k_check and args.output == "results_rose/covariance":
-    args.output = f"results_rose/covariance_k{args.k_check}"
+if args.max_weight and args.output == "results_ablation_risk/covariance":
+    args.output = f"results_ablation_risk/covariance_cap{round(args.max_weight * 100)}"
+if args.k_check and args.output == "results_ablation_risk/covariance":
+    args.output = f"results_ablation_risk/covariance_k{args.k_check}"
 out = ROOT / (args.output + ("_smoke" if args.smoke else ""))
 out.mkdir(parents=True, exist_ok=True)
 seeds = (42, 7, 2026, 11, 99)[:args.seeds] if not args.smoke else (42,)
