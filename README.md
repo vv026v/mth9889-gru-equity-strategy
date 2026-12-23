@@ -157,4 +157,3 @@ known, so v1 → v2 is not a clean out-of-sample comparison.
 Course assignment and baseline: Oualid Missaoui,
 [DLinFinance-BaruchMFE2026](https://github.com/omroot/DLinFinance-BaruchMFE2026),
 commit `5e769a452bd9e9b09a8d38986d250093e8643e81`. Original materials are retained with attribution.
-v1 and v2 were prepared with AI assistance; disclose assistance according to course rules.
